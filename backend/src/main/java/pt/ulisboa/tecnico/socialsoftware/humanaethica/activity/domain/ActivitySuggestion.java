@@ -77,7 +77,7 @@ public class ActivitySuggestion {
 
     public void setVolunteer (Volunteer volunteer) {
         this.volunteer = volunteer;
-        //volunteer.addSuggestion(this);
+        volunteer.addSuggestion(this);
     }
 
     public Integer getId() {
