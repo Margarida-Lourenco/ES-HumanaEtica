@@ -13,7 +13,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.ActivitySu
 @Transactional
 public interface ActivitySuggestionRepository extends JpaRepository<ActivitySuggestion, Integer> {
     @Query("SELECT a FROM ActivitySuggestion a WHERE a.institution.id = :institutionId")
-    List<ActivitySuggestion> getSuggestionsByInstitutionId(Integer institutionId);
+    List<ActivitySuggestion> getActivitySuggestionsByInstitution(Integer institutionId);
 
     @Query("SELECT a FROM ActivitySuggestion a WHERE a.volunteer.id = :volunteerId")
     List<ActivitySuggestion> getSuggestionsByVolunteerId(Integer volunteerId);

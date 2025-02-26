@@ -11,7 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivityDto;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivitySuggestionDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
@@ -55,17 +55,17 @@ public class ActivitySuggestion {
     public ActivitySuggestion() {
     }
 
-    public ActivitySuggestion(ActivityDto activityDto, Institution institution, Volunteer volunteer) {
+    public ActivitySuggestion(ActivitySuggestionDto suggestionDtoDto, Institution institution, Volunteer volunteer) {
         setInstitution(institution);
         setVolunteer(volunteer);
-        setName(activityDto.getName());
-        setRegion(activityDto.getRegion());
-        setParticipantsNumberLimit(activityDto.getParticipantsNumberLimit());
-        setDescription(activityDto.getDescription());
+        setName(suggestionDtoDto.getName());
+        setRegion(suggestionDtoDto.getRegion());
+        setParticipantsNumberLimit(suggestionDtoDto.getParticipantsNumberLimit());
+        setDescription(suggestionDtoDto.getDescription());
         setCreationDate(DateHandler.now());
-        setStartingDate(DateHandler.toLocalDateTime(activityDto.getStartingDate()));
-        setEndingDate(DateHandler.toLocalDateTime(activityDto.getEndingDate()));
-        setApplicationDeadline(DateHandler.toLocalDateTime(activityDto.getApplicationDeadline()));
+        setStartingDate(DateHandler.toLocalDateTime(suggestionDtoDto.getStartingDate()));
+        setEndingDate(DateHandler.toLocalDateTime(suggestionDtoDto.getEndingDate()));
+        setApplicationDeadline(DateHandler.toLocalDateTime(suggestionDtoDto.getApplicationDeadline()));
 
 
         //verifyInvariants();

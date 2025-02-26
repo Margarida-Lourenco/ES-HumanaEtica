@@ -22,8 +22,7 @@ public class ActivitySuggestionDto {
     public ActivitySuggestionDto(){
     }
 
-    public ActivitySuggestionDto(ActivitySuggestion suggestion, boolean deepCopyInstitution, 
-    boolean deepCopyVolunteer){
+    public ActivitySuggestionDto(ActivitySuggestion suggestion, boolean deepCopyInstitution){
         setId(suggestion.getId());
         setName(suggestion.getName());
         setRegion(suggestion.getRegion());
