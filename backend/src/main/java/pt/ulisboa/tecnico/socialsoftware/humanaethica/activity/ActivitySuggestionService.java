@@ -28,8 +28,9 @@ public class ActivitySuggestionService {
     InstitutionRepository institutionRepository;
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public List<ActivitySuggestionDto> getSuggestions() {
+    public List<ActivitySuggestionDto> getActivitySuggestionsByInstitution(Integer institutionId){
         return suggestionRepository.findAll().stream()
+                .filter(activity -> activity.getInstitution().getId().equals(institutionId))
                 .map(activity-> new ActivitySuggestionDto(activity,true))
                 .sorted(Comparator.comparing(ActivitySuggestionDto::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
@@ -40,7 +41,7 @@ public class ActivitySuggestionService {
     ActivitySuggestionDto activitySuggestionDto){
         if (userId == null) throw new HEException(USER_NOT_FOUND);
         Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
-        Institution institution = institutionRepository.findById(institutionId).orElseThrow(() -> new HEException(INSTITUTION_NOT_FOUND, institutionId));
+        Institution institution = (Institution) institutionRepository.findById(institutionId).orElseThrow(() -> new HEException(INSTITUTION_NOT_FOUND, institutionId));
         
         ActivitySuggestion activitySuggestion = new ActivitySuggestion(activitySuggestionDto, institution, volunteer);
         suggestionRepository.save(activitySuggestion);
