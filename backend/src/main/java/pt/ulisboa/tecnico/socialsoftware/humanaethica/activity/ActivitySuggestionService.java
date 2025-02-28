@@ -48,6 +48,10 @@ public class ActivitySuggestionService {
             throw new HEException(ErrorMessage.ACCESS_DENIED);
         }
 
+        // verify if institution exists
+        institutionRepository.findById(institutionId).
+                orElseThrow(() -> new HEException(INSTITUTION_NOT_FOUND, institutionId));
+
         return suggestionRepository.findAll().stream()
                 .filter(activity -> activity.getInstitution().getId().equals(institutionId))
                 .map(activity-> new ActivitySuggestionDto(activity,true))
