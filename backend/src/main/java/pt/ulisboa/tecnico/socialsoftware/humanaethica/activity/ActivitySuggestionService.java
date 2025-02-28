@@ -12,11 +12,19 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivitySugge
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivitySuggestionRepository;
 import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.INSTITUTION_NOT_FOUND;
 import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.USER_NOT_FOUND;
+import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.ACCESS_DENIED;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.repository.InstitutionRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser; 
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage;
+
+
 
 @Service
 public class ActivitySuggestionService {
@@ -29,6 +37,17 @@ public class ActivitySuggestionService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public List<ActivitySuggestionDto> getActivitySuggestionsByInstitution(Integer institutionId){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        int userId = ((AuthUser) authentication.getPrincipal()).getUser().getId();
+        String username = ((AuthUser) authentication.getPrincipal()).getUsername();
+
+        Member member = (Member) userRepository.findById(userId)
+            .orElseThrow(() -> new HEException(USER_NOT_FOUND, username));
+
+        if (!member.getInstitution().getId().equals(institutionId)) {
+            throw new HEException(ErrorMessage.ACCESS_DENIED);
+        }
+
         return suggestionRepository.findAll().stream()
                 .filter(activity -> activity.getInstitution().getId().equals(institutionId))
                 .map(activity-> new ActivitySuggestionDto(activity,true))
