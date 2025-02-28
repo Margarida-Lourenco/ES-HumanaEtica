@@ -315,10 +315,17 @@ public class Activity {
         return institution;
     }
 
+    private void descriptionHasMinLength() {
+        if (this.description != null && this.description.length() < 10) {
+            throw new HEException(INVALID_ACTIVITY_LENGHT, this.description);
+        }
+    }
+
     private void verifyInvariants() {
         nameIsRequired();
         regionIsRequired();
         descriptionIsRequired();
+        descriptionHasMinLength();
         hasOneToFiveParticipants();
         applicationDeadlineIsRequired();
         startingDateIsRequired();
