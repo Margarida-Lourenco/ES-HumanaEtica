@@ -15,6 +15,11 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.dto.ActivitySug
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage;
+
+import java.util.List;
+
 
 @Entity
 @Table(name = "activitySuggestion")
@@ -55,6 +60,31 @@ public class ActivitySuggestion {
     public ActivitySuggestion() {
     }
 
+    private void descriptionHasMinLength() {
+        if (this.description != null && this.description.length() < 10) {
+            throw new HEException(ErrorMessage.INVALID_ACTIVITY_LENGTH);
+        }
+    }
+
+    public void nameIsUniqueForVolunteer(List<ActivitySuggestion> activitySuggestions) {
+        // Verifica se já existe uma atividade sugerida com o mesmo nome e voluntário
+        if (activitySuggestions.stream()
+                .anyMatch(activitySuggestion -> 
+                        activitySuggestion != this &&  // Verifica se não é a própria sugestão
+                        activitySuggestion.getName().equals(this.getName()) && 
+                        activitySuggestion.getVolunteer().equals(this.getVolunteer()))) {
+            throw new HEException(ErrorMessage.ACTIVITY_NAME_INVALID);
+        }
+    }
+
+    private void validateApplicationDeadline() {
+        if (this.applicationDeadline.isBefore(this.creationDate.plusDays(7))) {
+            throw new HEException(ErrorMessage.ACTIVITY_APPLICATION_DEADLINE_AFTER_START);
+        }
+    }
+
+
+
     public ActivitySuggestion(ActivitySuggestionDto suggestionDtoDto, Institution institution, Volunteer volunteer) {
         setInstitution(institution);
         setVolunteer(volunteer);
@@ -66,8 +96,9 @@ public class ActivitySuggestion {
         setStartingDate(DateHandler.toLocalDateTime(suggestionDtoDto.getStartingDate()));
         setEndingDate(DateHandler.toLocalDateTime(suggestionDtoDto.getEndingDate()));
         setApplicationDeadline(DateHandler.toLocalDateTime(suggestionDtoDto.getApplicationDeadline()));
-
-
+        descriptionHasMinLength();
+        //nameIsUniqueForVolunteer();
+        validateApplicationDeadline();
         //verifyInvariants();
     }
 
