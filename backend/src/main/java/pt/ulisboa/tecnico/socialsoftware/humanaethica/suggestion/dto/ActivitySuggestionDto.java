@@ -1,6 +1,6 @@
-package pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto;
+package pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.dto;
 
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.ActivitySuggestion;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.domain.ActivitySuggestion;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.dto.InstitutionDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto.UserDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
