@@ -22,6 +22,7 @@ public class ActivitySuggestionController {
 
     private static final Logger logger = LoggerFactory.getLogger(ActivitySuggestionController.class);
 
+    @PreAuthorize("hasRole('ROLE_MEMBER')")
     @GetMapping("/institutions/{institutionId}/suggestions")
     public List<ActivitySuggestionDto> getActivitySuggestions(@PathVariable Integer institutionId){
         return suggestionService.getActivitySuggestionsByInstitution(institutionId);
