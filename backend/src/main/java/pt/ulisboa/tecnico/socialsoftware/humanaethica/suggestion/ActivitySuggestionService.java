@@ -54,7 +54,7 @@ public class ActivitySuggestionService {
 
         return suggestionRepository.findAll().stream()
                 .filter(activity -> activity.getInstitution().getId().equals(institutionId))
-                .map(activity-> new ActivitySuggestionDto(activity,true))
+                .map(activity-> new ActivitySuggestionDto(activity))
                 .sorted(Comparator.comparing(ActivitySuggestionDto::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
@@ -69,7 +69,7 @@ public class ActivitySuggestionService {
         ActivitySuggestion activitySuggestion = new ActivitySuggestion(activitySuggestionDto, institution, volunteer);
         suggestionRepository.save(activitySuggestion);
         
-        return new ActivitySuggestionDto(activitySuggestion, true);
+        return new ActivitySuggestionDto(activitySuggestion);
     }
 
 }
