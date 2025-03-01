@@ -18,6 +18,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage;
 
+import java.io.*;
+
 import java.util.List;
 
 
@@ -79,7 +81,8 @@ public class ActivitySuggestion {
 
     private void validateApplicationDeadline() {
         if (this.applicationDeadline.isBefore(this.creationDate.plusDays(7))) {
-            throw new HEException(ErrorMessage.ACTIVITY_APPLICATION_DEADLINE_AFTER_START);
+            System.out.println("Lançando exceção: " + ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE);
+            throw new HEException(ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE);
         }
     }
 

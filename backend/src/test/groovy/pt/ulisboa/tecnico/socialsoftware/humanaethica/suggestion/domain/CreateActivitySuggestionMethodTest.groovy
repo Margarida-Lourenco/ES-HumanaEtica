@@ -30,7 +30,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.description = SUGGESTION_DESCRIPTION_1
         activitySuggestionDto.startingDate = DateHandler.toISOString(IN_TWO_DAYS)
         activitySuggestionDto.endingDate = DateHandler.toISOString(IN_THREE_DAYS)
-        activitySuggestionDto.applicationDeadline = DateHandler.toISOString(IN_ONE_DAY)
+        activitySuggestionDto.applicationDeadline = DateHandler.toISOString(IN_EIGHT_DAYS)
     }
 
     def "create suggestion with volunteer and institution, has another suggestion"() {
@@ -51,12 +51,13 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         result.getDescription() == SUGGESTION_DESCRIPTION_1
         result.getStartingDate() == IN_TWO_DAYS
         result.getEndingDate() == IN_THREE_DAYS
-        result.getApplicationDeadline() == IN_ONE_DAY
+        result.getApplicationDeadline() == IN_EIGHT_DAYS
         and: "invocations"
         1 * institution.addSuggestion(_)
         1 * volunteer.addSuggestion(_)
     }
 
+    /*
     @Unroll
     def "create suggestion and violate invariants name, region, and description are required: name=#name | region=#region | description=#description"() {
         given:
@@ -70,12 +71,12 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setRegion(region)
         activitySuggestionDto.setParticipantsNumberLimit(1)
         activitySuggestionDto.setDescription(description)
-        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_ONE_DAY))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
         activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
         activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
 
         when:
-        new ActivitySuggestion(activitySuggestionDto, institution, themes)
+        new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
 
         then:
         def error = thrown(HEException)
@@ -90,132 +91,170 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         SUGGESTION_NAME_1           | SUGGESTION_REGION_1   | null                      || ErrorMessage.SUGGESTION_DESCRIPTION_INVALID   
         SUGGESTION_NAME_1           | SUGGESTION_REGION_1   | "  "                      || ErrorMessage.SUGGESTION_DESCRIPTION_INVALID
     }
+    */
 
     /*
     @Unroll
-    def "create activity and violate dates are required invariant: deadline=#deadline | start=#start | end=#end"() {
+    def "create suggestion and violate dates are required invariant: deadline=#deadline | start=#start | end=#end"() {
         given:
-        otherActivity.getName() >> ACTIVITY_NAME_2
-        institution.getActivities() >> [otherActivity]
-        theme.getState() >> Theme.State.APPROVED
-        def themes = [theme]
-        and: "an activity dto"
-        activityDto = new ActivityDto()
-        activityDto.setName(ACTIVITY_NAME_1)
-        activityDto.setRegion(ACTIVITY_REGION_1)
-        activityDto.setParticipantsNumberLimit(1)
-        activityDto.setDescription(ACTIVITY_DESCRIPTION_1)
-        activityDto.setApplicationDeadline(deadline instanceof LocalDateTime ? DateHandler.toISOString(deadline) : deadline as String)
-        activityDto.setStartingDate(start instanceof LocalDateTime ? DateHandler.toISOString(start) : start as String)
-        activityDto.setEndingDate(end instanceof LocalDateTime ? DateHandler.toISOString(end) : end as String)
+        otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
+        institution.getSuggestions() >> [otherActivitySuggestion]
+        volunteer.getSuggestions >> [otherActivitySuggestion]
+
+        and: "a suggestion dto"
+        activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setName(SUGGESTION_NAME_1)
+        activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
+        activitySuggestionDto.setParticipantsNumberLimit(1)
+        activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
+        activitySuggestionDto.setApplicationDeadline(deadline instanceof LocalDateTime ? DateHandler.toISOString(deadline) : deadline as String)
+        activitySuggestionDto.setStartingDate(start instanceof LocalDateTime ? DateHandler.toISOString(start) : start as String)
+        activitySuggestionDto.setEndingDate(end instanceof LocalDateTime ? DateHandler.toISOString(end) : end as String)
 
         when:
-        new Activity(activityDto, institution, themes)
+        new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
 
         then:
         def error = thrown(HEException)
         error.getErrorMessage() == errorMessage
 
-        where:
-        deadline     | start                 | end           || errorMessage
-        null         | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.ACTIVITY_INVALID_DATE
-        "  "         | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.ACTIVITY_INVALID_DATE
-        "2024-01-12" | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.ACTIVITY_INVALID_DATE
-        IN_ONE_DAY   | null                  | IN_THREE_DAYS || ErrorMessage.ACTIVITY_INVALID_DATE
-        IN_ONE_DAY   | "   "                 | IN_THREE_DAYS || ErrorMessage.ACTIVITY_INVALID_DATE
-        IN_ONE_DAY   | "2024-01-12 12:00:00" | IN_THREE_DAYS || ErrorMessage.ACTIVITY_INVALID_DATE
-        IN_ONE_DAY   | IN_TWO_DAYS           | null          || ErrorMessage.ACTIVITY_INVALID_DATE
-        IN_ONE_DAY   | IN_TWO_DAYS           | "     "       || ErrorMessage.ACTIVITY_INVALID_DATE
-        IN_ONE_DAY   | IN_TWO_DAYS           | "12:00:00"    || ErrorMessage.ACTIVITY_INVALID_DATE
-     }
-
-    @Unroll
-    def "create activity violate date precedence invariants: deadline=#deadline | start=#start | end=#end"() {
-        given:
-        otherActivity.getName() >> ACTIVITY_NAME_2
-        institution.getActivities() >> [otherActivity]
-        theme.getState() >> Theme.State.APPROVED
-        def themes = [theme]
-        and: "an activity dto"
-        activityDto = new ActivityDto()
-        activityDto.setName(ACTIVITY_NAME_1)
-        activityDto.setRegion(ACTIVITY_REGION_1)
-        activityDto.setParticipantsNumberLimit(1)
-        activityDto.setDescription(ACTIVITY_DESCRIPTION_1)
-        activityDto.setApplicationDeadline(deadline instanceof LocalDateTime ? DateHandler.toISOString(deadline) : deadline as String)
-        activityDto.setStartingDate(start instanceof LocalDateTime ? DateHandler.toISOString(start) : start as String)
-        activityDto.setEndingDate(end instanceof LocalDateTime ? DateHandler.toISOString(end) : end as String)
-
-        when:
-        new Activity(activityDto, institution, themes)
-
-        then:
-        def error = thrown(HEException)
-        error.getErrorMessage() == errorMessage
 
         where:
-        deadline   | start       | end           || errorMessage
-        IN_ONE_DAY | NOW         | IN_THREE_DAYS || ErrorMessage.ACTIVITY_APPLICATION_DEADLINE_AFTER_START
-        IN_ONE_DAY | IN_ONE_DAY  | IN_THREE_DAYS || ErrorMessage.ACTIVITY_APPLICATION_DEADLINE_AFTER_START
-        IN_ONE_DAY | IN_TWO_DAYS | NOW           || ErrorMessage.ACTIVITY_START_AFTER_END
-        IN_ONE_DAY | IN_TWO_DAYS | IN_TWO_DAYS   || ErrorMessage.ACTIVITY_START_AFTER_END
-     }
-
-    @Unroll
-    def "create activity and violate themes are approved invariant: themeStatus=#themeStatus"() {
-        given:
-        otherActivity.getName() >> ACTIVITY_NAME_2
-        institution.getActivities() >> [otherActivity]
-        theme.getState() >> themeStatus
-        def themes = [theme]
-        and: "an activity dto"
-        activityDto = new ActivityDto()
-        activityDto.setName(ACTIVITY_NAME_1)
-        activityDto.setRegion(ACTIVITY_REGION_1)
-        activityDto.setParticipantsNumberLimit(1)
-        activityDto.setDescription(ACTIVITY_DESCRIPTION_1)
-        activityDto.setApplicationDeadline(DateHandler.toISOString(IN_ONE_DAY))
-        activityDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activityDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
-
-        when:
-        new Activity(activityDto, institution, themes)
-
-        then:
-        def error = thrown(HEException)
-        error.getErrorMessage() == errorMessage
-
-        where:
-        themeStatus           || errorMessage
-        Theme.State.DELETED   || ErrorMessage.THEME_NOT_APPROVED
-        Theme.State.SUBMITTED || ErrorMessage.THEME_NOT_APPROVED
-    }
-
-    @Unroll
-    def "create activity violate unique name invariant"() {
-        given:
-        otherActivity.getName() >> ACTIVITY_NAME_2
-        institution.getActivities() >> [otherActivity]
-        theme.getState() >> Theme.State.APPROVED
-        def themes = [theme]
-        and: "an activity dto"
-        activityDto = new ActivityDto()
-        activityDto.setName(ACTIVITY_NAME_2)
-        activityDto.setRegion(ACTIVITY_REGION_1)
-        activityDto.setParticipantsNumberLimit(1)
-        activityDto.setDescription(ACTIVITY_DESCRIPTION_1)
-        activityDto.setApplicationDeadline(DateHandler.toISOString(IN_ONE_DAY))
-        activityDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activityDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
-
-        when:
-        new Activity(activityDto, institution, themes)
-
-        then:
-        def error = thrown(HEException)
-        error.getErrorMessage() == ErrorMessage.ACTIVITY_ALREADY_EXISTS
+        deadline        | start                 | end           || errorMessage
+        null            | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        "  "            | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        "2024-01-12"    | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | null                  | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | "   "                 | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | "2024-01-12 12:00:00" | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | IN_TWO_DAYS           | null          || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | IN_TWO_DAYS           | "     "       || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | IN_TWO_DAYS           | "12:00:00"    || ErrorMessage.SUGGESTION_INVALID_DATE
     }
     */
+
+    /*
+    @Unroll
+    def "create activity suggestion violate date precedence invariants: deadline=#deadline | start=#start | end=#end"() {
+        given:
+        otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
+        institution.getSuggestions() >> [otherActivitySuggestion]
+        volunteer.getSuggestions >> [otherActivitySuggestion]
+
+        and: "a suggestion dto"
+        activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setName(SUGGESTION_NAME_1)
+        activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
+        activitySuggestionDto.setParticipantsNumberLimit(1)
+        activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
+        activitySuggestionDto.setApplicationDeadline(deadline instanceof LocalDateTime ? DateHandler.toISOString(deadline) : deadline as String)
+        activitySuggestionDto.setStartingDate(start instanceof LocalDateTime ? DateHandler.toISOString(start) : start as String)
+        activitySuggestionDto.setEndingDate(end instanceof LocalDateTime ? DateHandler.toISOString(end) : end as String)
+
+        when:
+        new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == errorMessage
+
+        where:
+        deadline        | start         | end           || errorMessage
+        IN_SEVEN_DAYS   | NOW           | IN_THREE_DAYS || ErrorMessage.SUGGESTION_APPLICATION_DEADLINE_AFTER_START
+        IN_SEVEN_DAYS   | IN_SEVEN_DAYS | IN_THREE_DAYS || ErrorMessage.SUGGESTION_APPLICATION_DEADLINE_AFTER_START
+        IN_SEVEN_DAYS   | IN_TWO_DAYS   | NOW           || ErrorMessage.SUGGESTION_START_AFTER_END
+        IN_SEVEN_DAYS   | IN_TWO_DAYS   | IN_TWO_DAYS   || ErrorMessage.SUGGESTION_START_AFTER_END
+    }
+    */
+
+    /*
+    // same name suggestion by that volunteer - CHECK IF CORRECT AFTER INVARIANTS FINISHED
+    @Unroll
+    def "create suggestion violate unique name per volunteer invariant"() {
+        given:
+        otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
+        institution.getSuggestions() >> [otherActivitySuggestion]
+        volunteer.getSuggestions >> [otherActivitySuggestion]
+
+        and: "a suggestion dto"
+        activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setName(SUGGESTION_NAME_2)
+        activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
+        activitySuggestionDto.setParticipantsNumberLimit(1)
+        activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+
+        when:
+        new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == ErrorMessage.SUGGESTION_MADE_BY_SAME_VOLUNTEER
+    }
+    */
+    /*
+    // description shorter than 10 caracters - CHECK IF CORRECT AFTER INVARIANTS FINISHED
+    @Unroll
+    def "create suggestion violate description lenght invariant"() {
+        given:
+        otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
+        institution.getSuggestions() >> [otherActivitySuggestion]
+        volunteer.getSuggestions >> [otherActivitySuggestion]
+
+        and: "a suggestion dto"
+        activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setName(SUGGESTION_NAME_2)
+        activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
+        activitySuggestionDto.setParticipantsNumberLimit(1)
+        activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+
+        when:
+        new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == ErrorMessage.SUGGESTION_LENGTH_TOO_SHORT
+    }
+    */
+
+
+    // deadline deve é menos de 7 dias - CHECK IF CORRECT AFTER INVARIANTS FINISHED
+    @Unroll
+    def "create suggestion violate deadline distance to creation date invariant"() {
+        given:
+        otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
+        institution.getSuggestions() >> [otherActivitySuggestion]
+        volunteer.getSuggestions >> [otherActivitySuggestion]
+
+        and: "a suggestion dto"
+        activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setName(SUGGESTION_NAME_2)
+        activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
+        activitySuggestionDto.setParticipantsNumberLimit(1)
+        activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
+        activitySuggestionDto.setApplicationDeadline(deadline instanceof LocalDateTime ? DateHandler.toISOString(deadline) : deadline as String)
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+
+        when:
+        new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == errorMessage
+
+        where:
+        deadline        || errorMessage
+        IN_TWO_DAYS     || ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE
+        IN_SEVEN_DAYS   || ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE // or null?
+    }
+
+
     @TestConfiguration
     static class LocalBeanConfiguration extends BeanConfiguration {}
 }

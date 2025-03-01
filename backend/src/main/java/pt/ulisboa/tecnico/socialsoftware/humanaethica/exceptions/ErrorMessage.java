@@ -77,8 +77,8 @@ public enum ErrorMessage {
     SUGGESTION_INVALID_DATE("Date format for %s is invalid"),
     SUGGESTION_APPLICATION_DEADLINE_AFTER_START("Activity Suggestion deadline is after start"),
     SUGGESTION_START_AFTER_END("Activity Suggestion start is after end"),
-    SUGGESTION_LENGTH_TOO_SHORT("Activity Suggestion Description too short."),
     SUGGESTION_MADE_BY_SAME_VOLUNTEER("Activity Suggestion Already made by same volunteer."),
+    SUGGESTION_LENGTH_TOO_SHORT("Activity Suggestion Description too short."),
     SUGGESTION_DEADLINE_TOO_CLOSE("Activity SUggestion Deadline is not at least 7 days after creation date."),
     ;
 

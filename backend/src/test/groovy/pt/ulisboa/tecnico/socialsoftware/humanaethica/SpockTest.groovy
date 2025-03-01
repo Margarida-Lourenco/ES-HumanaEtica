@@ -70,6 +70,10 @@ class SpockTest extends Specification {
     public static final LocalDateTime IN_ONE_DAY = DateHandler.now().plusDays(1)
     public static final LocalDateTime IN_TWO_DAYS = DateHandler.now().plusDays(2)
     public static final LocalDateTime IN_THREE_DAYS = DateHandler.now().plusDays(3)
+    public static final LocalDateTime IN_SEVEN_DAYS = DateHandler.now().plusDays(7)
+    public static final LocalDateTime IN_EIGHT_DAYS = DateHandler.now().plusDays(8)
+    
+
 
     // institution
 
