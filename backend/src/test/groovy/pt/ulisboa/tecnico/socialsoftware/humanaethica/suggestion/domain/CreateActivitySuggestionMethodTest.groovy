@@ -24,10 +24,10 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
     def setup() {
         given: "suggestion info"
         activitySuggestionDto = new ActivitySuggestionDto()
-        activitySuggestionDto.name = ACTIVITY_NAME_1
-        activitySuggestionDto.region = ACTIVITY_REGION_1
+        activitySuggestionDto.name = SUGGESTION_NAME_1
+        activitySuggestionDto.region = SUGGESTION_REGION_1
         activitySuggestionDto.participantsNumberLimit = 2
-        activitySuggestionDto.description = ACTIVITY_DESCRIPTION_1
+        activitySuggestionDto.description = SUGGESTION_DESCRIPTION_1
         activitySuggestionDto.startingDate = DateHandler.toISOString(IN_TWO_DAYS)
         activitySuggestionDto.endingDate = DateHandler.toISOString(IN_THREE_DAYS)
         activitySuggestionDto.applicationDeadline = DateHandler.toISOString(IN_ONE_DAY)
@@ -35,7 +35,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
 
     def "create suggestion with volunteer and institution, has another suggestion"() {
         given:
-        otherActivitySuggestion.getName() >> ACTIVITY_NAME_2
+        otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
         institution.getSuggestions >> [otherActivitySuggestion]
         volunteer.getSuggestions >> [otherActivitySuggestion]
 
@@ -45,10 +45,10 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         then: "check result"
         result.getInstitution() == institution
         result.getVolunteer() == volunteer 
-        result.getName() == ACTIVITY_NAME_1
-        result.getRegion() == ACTIVITY_REGION_1
+        result.getName() == SUGGESTION_NAME_1
+        result.getRegion() == SUGGESTION_REGION_1
         result.getParticipantsNumberLimit() == 2
-        result.getDescription() == ACTIVITY_DESCRIPTION_1
+        result.getDescription() == SUGGESTION_DESCRIPTION_1
         result.getStartingDate() == IN_TWO_DAYS
         result.getEndingDate() == IN_THREE_DAYS
         result.getApplicationDeadline() == IN_ONE_DAY
@@ -57,69 +57,41 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         1 * volunteer.addSuggestion(_)
     }
 
-    /*
     @Unroll
-    def "create activity and violate invariants name, region, and description are required: name=#name | region=#region | description=#description"() {
+    def "create suggestion and violate invariants name, region, and description are required: name=#name | region=#region | description=#description"() {
         given:
-        otherActivity.getName() >> ACTIVITY_NAME_2
-        institution.getActivities() >> [otherActivity]
-        theme.getState() >> Theme.State.APPROVED
-        def themes = [theme]
-        and: "an activity dto"
-        activityDto = new ActivityDto()
-        activityDto.setName(name)
-        activityDto.setRegion(region)
-        activityDto.setParticipantsNumberLimit(1)
-        activityDto.setDescription(description)
-        activityDto.setApplicationDeadline(DateHandler.toISOString(IN_ONE_DAY))
-        activityDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activityDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+        otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
+        institution.getSuggestions() >> [otherActivitySuggestion]
+        volunteer.getSuggestions >> [otherActivitySuggestion]
+
+        and: "a suggestion dto"
+        activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setName(name)
+        activitySuggestionDto.setRegion(region)
+        activitySuggestionDto.setParticipantsNumberLimit(1)
+        activitySuggestionDto.setDescription(description)
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_ONE_DAY))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
 
         when:
-        new Activity(activityDto, institution, themes)
+        new ActivitySuggestion(activitySuggestionDto, institution, themes)
 
         then:
         def error = thrown(HEException)
         error.getErrorMessage() == errorMessage
 
         where:
-        name            | region            | description            || errorMessage
-        null            | ACTIVITY_REGION_1 | ACTIVITY_DESCRIPTION_1 || ErrorMessage.ACTIVITY_NAME_INVALID
-        " "             | ACTIVITY_REGION_1 | ACTIVITY_DESCRIPTION_1 || ErrorMessage.ACTIVITY_NAME_INVALID
-        ACTIVITY_NAME_1 | null              | ACTIVITY_DESCRIPTION_1 || ErrorMessage.ACTIVITY_REGION_NAME_INVALID
-        ACTIVITY_NAME_1 | " "               | ACTIVITY_DESCRIPTION_1 || ErrorMessage.ACTIVITY_REGION_NAME_INVALID
-        ACTIVITY_NAME_1 | ACTIVITY_REGION_1 | null                   || ErrorMessage.ACTIVITY_DESCRIPTION_INVALID
-        ACTIVITY_NAME_1 | ACTIVITY_REGION_1 | "  "                   || ErrorMessage.ACTIVITY_DESCRIPTION_INVALID
+        name                        | region                | description               || errorMessage
+        null                        | SUGGESTION_REGION_1   | SUGGESTION_DESCRIPTION_1  || ErrorMessage.SUGGESTION_NAME_INVALID
+        " "                         | SUGGESTION_REGION_1   | SUGGESTION_DESCRIPTION_1  || ErrorMessage.SUGGESTION_NAME_INVALID          
+        SUGGESTION_NAME_1           | null                  | SUGGESTION_DESCRIPTION_1  || ErrorMessage.SUGGESTION_REGION_NAME_INVALID   
+        SUGGESTION_NAME_1           | " "                   | SUGGESTION_DESCRIPTION_1  || ErrorMessage.SUGGESTION_REGION_NAME_INVALID   
+        SUGGESTION_NAME_1           | SUGGESTION_REGION_1   | null                      || ErrorMessage.SUGGESTION_DESCRIPTION_INVALID   
+        SUGGESTION_NAME_1           | SUGGESTION_REGION_1   | "  "                      || ErrorMessage.SUGGESTION_DESCRIPTION_INVALID
     }
 
-    @Unroll
-    def "create activity and violate has 1 to 5 participants : participants=#participants"() {
-        given:
-        otherActivity.getName() >> ACTIVITY_NAME_2
-        institution.getActivities() >> [otherActivity]
-        theme.getState() >> Theme.State.APPROVED
-        def themes = [theme]
-        and: "an activity dto"
-        activityDto = new ActivityDto()
-        activityDto.setName(ACTIVITY_NAME_1)
-        activityDto.setRegion(ACTIVITY_REGION_1)
-        activityDto.setParticipantsNumberLimit(participants)
-        activityDto.setDescription(ACTIVITY_DESCRIPTION_1)
-        activityDto.setApplicationDeadline(DateHandler.toISOString(IN_ONE_DAY))
-        activityDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activityDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
-
-        when:
-        new Activity(activityDto, institution, themes)
-
-        then:
-        def error = thrown(HEException)
-        error.getErrorMessage() == ErrorMessage.ACTIVITY_SHOULD_HAVE_ONE_TO_FIVE_PARTICIPANTS
-
-        where:
-        participants << [null, -5, 0, 6, 10]
-      }
-
+    /*
     @Unroll
     def "create activity and violate dates are required invariant: deadline=#deadline | start=#start | end=#end"() {
         given:

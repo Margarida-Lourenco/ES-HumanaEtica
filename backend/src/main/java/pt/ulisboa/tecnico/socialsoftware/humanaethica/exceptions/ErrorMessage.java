@@ -68,7 +68,18 @@ public enum ErrorMessage {
     REPORT_ACTIVTIY_IS_ALREADY_REPORTED("The activity is already reported"),
     REPORT_AFTER_ACTIVTY_CLOSED("The activity period is already closed"),
     REPORT_NOT_FOUND("Report not found with id %d"),
-    SUGGESTION_NOT_FOUND("Suggestion not found with id %d"),
+    
+    // suggestions
+    SUGGESTION_NOT_FOUND("Activity Suggestion not found with id %d"),
+    SUGGESTION_NAME_INVALID("Activity Suggestion Name: %s, is not valid"),
+    SUGGESTION_REGION_NAME_INVALID("Region Name: %s, is not valid"),
+    SUGGESTION_DESCRIPTION_INVALID("Activity Suggestion description: %s, is not valid"), // verify
+    SUGGESTION_INVALID_DATE("Date format for %s is invalid"),
+    SUGGESTION_APPLICATION_DEADLINE_AFTER_START("Activity Suggestion deadline is after start"),
+    SUGGESTION_START_AFTER_END("Activity Suggestion start is after end"),
+    SUGGESTION_LENGTH_TOO_SHORT("Activity Suggestion Description too short."),
+    SUGGESTION_MADE_BY_SAME_VOLUNTEER("Activity Suggestion Already made by same volunteer."),
+    SUGGESTION_DEADLINE_TOO_CLOSE("Activity SUggestion Deadline is not at least 7 days after creation date."),
     ;
 
     public final String label;
