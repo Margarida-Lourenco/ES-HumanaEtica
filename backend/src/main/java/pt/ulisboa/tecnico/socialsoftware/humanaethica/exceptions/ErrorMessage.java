@@ -70,7 +70,6 @@ public enum ErrorMessage {
     REPORT_NOT_FOUND("Report not found with id %d"),
     
     // suggestions
-    SUGGESTION_NOT_FOUND("Activity Suggestion not found with id %d"),
     SUGGESTION_NAME_INVALID("Activity Suggestion Name: %s, is not valid"),
     SUGGESTION_REGION_NAME_INVALID("Region Name: %s, is not valid"),
     SUGGESTION_DESCRIPTION_INVALID("Activity Suggestion description: %s, is not valid"), // verify

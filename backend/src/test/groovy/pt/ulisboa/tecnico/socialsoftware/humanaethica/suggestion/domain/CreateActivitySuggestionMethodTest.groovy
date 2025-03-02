@@ -135,6 +135,36 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
 
     /*
     @Unroll
+    def "create activity and violate has 1 to 5 participants : participants=#participants"() {
+        given:
+        otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
+        institution.getSuggestions() >> [otherActivitySuggestion]
+        volunteer.getSuggestions >> [otherActivitySuggestion]
+        
+        and: "a suggestion dto"
+        activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setName(name)
+        activitySuggestionDto.setRegion(region)
+        activitySuggestionDto.setParticipantsNumberLimit(participants)
+        activitySuggestionDto.setDescription(description)
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+
+        when:
+        new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == ErrorMessage.ACTIVITY_SHOULD_HAVE_ONE_TO_FIVE_PARTICIPANTS
+
+        where:
+        participants << [null, -5, 0, 6, 10]
+    }
+    */
+
+    /*
+    @Unroll
     def "create activity suggestion violate date precedence invariants: deadline=#deadline | start=#start | end=#end"() {
         given:
         otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
