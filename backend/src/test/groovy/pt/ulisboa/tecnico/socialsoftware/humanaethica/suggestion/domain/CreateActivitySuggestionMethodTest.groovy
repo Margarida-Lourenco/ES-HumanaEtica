@@ -28,8 +28,8 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.region = SUGGESTION_REGION_1
         activitySuggestionDto.participantsNumberLimit = 2
         activitySuggestionDto.description = SUGGESTION_DESCRIPTION_1
-        activitySuggestionDto.startingDate = DateHandler.toISOString(IN_TWO_DAYS)
-        activitySuggestionDto.endingDate = DateHandler.toISOString(IN_THREE_DAYS)
+        activitySuggestionDto.startingDate = DateHandler.toISOString(IN_NINE_DAYS)
+        activitySuggestionDto.endingDate = DateHandler.toISOString(IN_TEN_DAYS)
         activitySuggestionDto.applicationDeadline = DateHandler.toISOString(IN_EIGHT_DAYS)
     }
 
@@ -49,15 +49,15 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         result.getRegion() == SUGGESTION_REGION_1
         result.getParticipantsNumberLimit() == 2
         result.getDescription() == SUGGESTION_DESCRIPTION_1
-        result.getStartingDate() == IN_TWO_DAYS
-        result.getEndingDate() == IN_THREE_DAYS
+        result.getStartingDate() == IN_NINE_DAYS
+        result.getEndingDate() == IN_TEN_DAYS
         result.getApplicationDeadline() == IN_EIGHT_DAYS
         and: "invocations"
         1 * institution.addSuggestion(_)
         1 * volunteer.addSuggestion(_)
     }
 
-    /*
+    
     @Unroll
     def "create suggestion and violate invariants name, region, and description are required: name=#name | region=#region | description=#description"() {
         given:
@@ -72,8 +72,8 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setParticipantsNumberLimit(1)
         activitySuggestionDto.setDescription(description)
         activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
-        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
         when:
         new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
@@ -91,9 +91,9 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         SUGGESTION_NAME_1           | SUGGESTION_REGION_1   | null                      || ErrorMessage.SUGGESTION_DESCRIPTION_INVALID   
         SUGGESTION_NAME_1           | SUGGESTION_REGION_1   | "  "                      || ErrorMessage.SUGGESTION_DESCRIPTION_INVALID
     }
-    */
+    
 
-    /*
+    
     @Unroll
     def "create suggestion and violate dates are required invariant: deadline=#deadline | start=#start | end=#end"() {
         given:
@@ -121,19 +121,19 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
 
         where:
         deadline        | start                 | end           || errorMessage
-        null            | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
-        "  "            | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
-        "2024-01-12"    | IN_TWO_DAYS           | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
-        IN_SEVEN_DAYS   | null                  | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
-        IN_SEVEN_DAYS   | "   "                 | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
-        IN_SEVEN_DAYS   | "2024-01-12 12:00:00" | IN_THREE_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
-        IN_SEVEN_DAYS   | IN_TWO_DAYS           | null          || ErrorMessage.SUGGESTION_INVALID_DATE
-        IN_SEVEN_DAYS   | IN_TWO_DAYS           | "     "       || ErrorMessage.SUGGESTION_INVALID_DATE
-        IN_SEVEN_DAYS   | IN_TWO_DAYS           | "12:00:00"    || ErrorMessage.SUGGESTION_INVALID_DATE
+        null            | IN_NINE_DAYS           | IN_TEN_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        "  "            | IN_NINE_DAYS           | IN_TEN_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        "2024-01-12"    | IN_NINE_DAYS           | IN_TEN_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | null                  | IN_TEN_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | "   "                 | IN_TEN_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | "2024-01-12 12:00:00" | IN_TEN_DAYS || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | IN_NINE_DAYS           | null          || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | IN_NINE_DAYS           | "     "       || ErrorMessage.SUGGESTION_INVALID_DATE
+        IN_SEVEN_DAYS   | IN_NINE_DAYS           | "12:00:00"    || ErrorMessage.SUGGESTION_INVALID_DATE
     }
-    */
+    
 
-    /*
+    
     @Unroll
     def "create activity and violate has 1 to 5 participants : participants=#participants"() {
         given:
@@ -143,27 +143,27 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         
         and: "a suggestion dto"
         activitySuggestionDto = new ActivitySuggestionDto()
-        activitySuggestionDto.setName(name)
-        activitySuggestionDto.setRegion(region)
+        activitySuggestionDto.setName(SUGGESTION_NAME_1)
+        activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
         activitySuggestionDto.setParticipantsNumberLimit(participants)
-        activitySuggestionDto.setDescription(description)
+        activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
         activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
-        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
         when:
         new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
 
         then:
         def error = thrown(HEException)
-        error.getErrorMessage() == ErrorMessage.ACTIVITY_SHOULD_HAVE_ONE_TO_FIVE_PARTICIPANTS
+        error.getErrorMessage() == ErrorMessage.SUGGESTION_SHOULD_HAVE_ONE_TO_FIVE_PARTICIPANTS
 
         where:
         participants << [null, -5, 0, 6, 10]
     }
-    */
+    
 
-    /*
+    
     @Unroll
     def "create activity suggestion violate date precedence invariants: deadline=#deadline | start=#start | end=#end"() {
         given:
@@ -192,10 +192,10 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         deadline        | start         | end           || errorMessage
         IN_SEVEN_DAYS   | NOW           | IN_THREE_DAYS || ErrorMessage.SUGGESTION_APPLICATION_DEADLINE_AFTER_START
         IN_SEVEN_DAYS   | IN_SEVEN_DAYS | IN_THREE_DAYS || ErrorMessage.SUGGESTION_APPLICATION_DEADLINE_AFTER_START
-        IN_SEVEN_DAYS   | IN_TWO_DAYS   | NOW           || ErrorMessage.SUGGESTION_START_AFTER_END
-        IN_SEVEN_DAYS   | IN_TWO_DAYS   | IN_TWO_DAYS   || ErrorMessage.SUGGESTION_START_AFTER_END
+        IN_TWO_DAYS     | IN_SEVEN_DAYS | NOW           || ErrorMessage.SUGGESTION_START_AFTER_END
+        IN_TWO_DAYS     | IN_SEVEN_DAYS | IN_TWO_DAYS   || ErrorMessage.SUGGESTION_START_AFTER_END
     }
-    */
+    
 
     /*
     // same name suggestion by that volunteer - CHECK IF CORRECT AFTER INVARIANTS FINISHED
@@ -213,8 +213,8 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setParticipantsNumberLimit(1)
         activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
         activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
-        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
         when:
         new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
@@ -224,7 +224,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         error.getErrorMessage() == ErrorMessage.SUGGESTION_MADE_BY_SAME_VOLUNTEER
     }
     */
-    /*
+    
     // description shorter than 10 caracters - CHECK IF CORRECT AFTER INVARIANTS FINISHED
     @Unroll
     def "create suggestion violate description lenght invariant"() {
@@ -238,10 +238,10 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setName(SUGGESTION_NAME_2)
         activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
         activitySuggestionDto.setParticipantsNumberLimit(1)
-        activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
-        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
-        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+        activitySuggestionDto.setDescription("short")
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_EIGHT_DAYS))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
         when:
         new ActivitySuggestion(activitySuggestionDto, institution, volunteer)
@@ -250,7 +250,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         def error = thrown(HEException)
         error.getErrorMessage() == ErrorMessage.SUGGESTION_LENGTH_TOO_SHORT
     }
-    */
+
 
 
     // deadline deve é menos de 7 dias - CHECK IF CORRECT AFTER INVARIANTS FINISHED
@@ -268,8 +268,8 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setParticipantsNumberLimit(1)
         activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
         activitySuggestionDto.setApplicationDeadline(deadline instanceof LocalDateTime ? DateHandler.toISOString(deadline) : deadline as String)
-        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_TWO_DAYS))
-        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_THREE_DAYS))
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
         when:
         new ActivitySuggestion(activitySuggestionDto, institution, volunteer)

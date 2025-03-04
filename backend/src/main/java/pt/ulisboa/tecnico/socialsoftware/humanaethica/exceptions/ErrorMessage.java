@@ -78,7 +78,9 @@ public enum ErrorMessage {
     SUGGESTION_START_AFTER_END("Activity Suggestion start is after end"),
     SUGGESTION_MADE_BY_SAME_VOLUNTEER("Activity Suggestion Already made by same volunteer."),
     SUGGESTION_LENGTH_TOO_SHORT("Activity Suggestion Description too short."),
-    SUGGESTION_DEADLINE_TOO_CLOSE("Activity SUggestion Deadline is not at least 7 days after creation date."),
+    SUGGESTION_DEADLINE_TOO_CLOSE("Activity Suggestion Deadline is not at least 7 days after creation date."),
+    SUGGESTION_SHOULD_HAVE_ONE_TO_FIVE_PARTICIPANTS("Activity Suggestion should have one to five participants"),
+
     ;
 
     public final String label;

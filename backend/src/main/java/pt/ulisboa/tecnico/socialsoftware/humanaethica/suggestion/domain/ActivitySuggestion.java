@@ -16,7 +16,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institu
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage;
+import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.*;
 
 import java.io.*;
 
@@ -62,31 +62,6 @@ public class ActivitySuggestion {
     public ActivitySuggestion() {
     }
 
-    private void descriptionHasMinLength() {
-        if (this.description != null && this.description.length() < 10) {
-            throw new HEException(ErrorMessage.INVALID_ACTIVITY_LENGTH);
-        }
-    }
-
-    public void nameIsUniqueForVolunteer(List<ActivitySuggestion> activitySuggestions) {
-        // Verifica se já existe uma atividade sugerida com o mesmo nome e voluntário
-        if (activitySuggestions.stream()
-                .anyMatch(activitySuggestion -> 
-                        activitySuggestion != this &&  // Verifica se não é a própria sugestão
-                        activitySuggestion.getName().equals(this.getName()) && 
-                        activitySuggestion.getVolunteer().equals(this.getVolunteer()))) {
-            throw new HEException(ErrorMessage.ACTIVITY_NAME_INVALID);
-        }
-    }
-
-    private void validateApplicationDeadline() {
-        if (this.applicationDeadline.isBefore(this.creationDate.plusDays(7))) {
-            System.out.println("Lançando exceção: " + ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE);
-            throw new HEException(ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE);
-        }
-    }
-
-
 
     public ActivitySuggestion(ActivitySuggestionDto suggestionDtoDto, Institution institution, Volunteer volunteer) {
         setInstitution(institution);
@@ -99,10 +74,7 @@ public class ActivitySuggestion {
         setStartingDate(DateHandler.toLocalDateTime(suggestionDtoDto.getStartingDate()));
         setEndingDate(DateHandler.toLocalDateTime(suggestionDtoDto.getEndingDate()));
         setApplicationDeadline(DateHandler.toLocalDateTime(suggestionDtoDto.getApplicationDeadline()));
-        descriptionHasMinLength();
-        //nameIsUniqueForVolunteer();
-        validateApplicationDeadline();
-        //verifyInvariants();
+        verifyInvariants();
     }
 
     public Volunteer getVolunteer() {
@@ -199,7 +171,7 @@ public class ActivitySuggestion {
         return institution;
     }
 
-    /*private void verifyInvariants() {
+    private void verifyInvariants() {
         nameIsRequired();
         regionIsRequired();
         descriptionIsRequired();
@@ -209,101 +181,80 @@ public class ActivitySuggestion {
         endingDateIsRequired();
         applicationBeforeStart();
         startBeforeEnd();
-        themesAreApproved();
-        nameIsUnique();
-        suspensionJustificationTextSize();
-        suspensionBeforeEnd();
+        descriptionHasMinLength();
+         //nameIsUniqueForVolunteer();
+        validateApplicationDeadline();
     }
 
     private void nameIsRequired() {
         if (this.name == null || this.name.trim().isEmpty()) {
-            throw new HEException(ACTIVITY_NAME_INVALID, this.name);
+            throw new HEException(SUGGESTION_NAME_INVALID, this.name);
         }
     }
 
     private void regionIsRequired() {
         if (this.region == null || this.region.trim().isEmpty()) {
-            throw new HEException(ACTIVITY_REGION_NAME_INVALID, this.region);
+            throw new HEException(SUGGESTION_REGION_NAME_INVALID, this.region);
         }
     }
 
     private void descriptionIsRequired() {
         if (this.description == null || this.description.trim().isEmpty()) {
-            throw new HEException(ACTIVITY_DESCRIPTION_INVALID, this.description);
+            throw new HEException(SUGGESTION_DESCRIPTION_INVALID, this.description);
         }
     }
 
 
     private void hasOneToFiveParticipants() {
         if (this.participantsNumberLimit == null || this.participantsNumberLimit <= 0 || this.participantsNumberLimit > 5) {
-            throw new HEException(ACTIVITY_SHOULD_HAVE_ONE_TO_FIVE_PARTICIPANTS);
+            throw new HEException(SUGGESTION_SHOULD_HAVE_ONE_TO_FIVE_PARTICIPANTS);
         }
     }
 
     private void applicationDeadlineIsRequired() {
         if (this.applicationDeadline == null) {
-            throw new HEException(ACTIVITY_INVALID_DATE, "Enrollment deadline");
+            throw new HEException(SUGGESTION_INVALID_DATE, "Enrollment deadline");
         }
     }
 
     private void startingDateIsRequired() {
         if (this.startingDate == null) {
-            throw new HEException(ACTIVITY_INVALID_DATE, "starting date");
+            throw new HEException(SUGGESTION_INVALID_DATE, "starting date");
         }
     }
 
     private void endingDateIsRequired() {
         if (this.endingDate == null) {
-            throw new HEException(ACTIVITY_INVALID_DATE, "ending date");
+            throw new HEException(SUGGESTION_INVALID_DATE, "ending date");
         }
     }
 
     private void applicationBeforeStart() {
         if (!this.applicationDeadline.isBefore(this.startingDate)) {
-            throw new HEException(ACTIVITY_APPLICATION_DEADLINE_AFTER_START);
+            throw new HEException(SUGGESTION_APPLICATION_DEADLINE_AFTER_START);
         }
     }
 
     private void startBeforeEnd() {
         if (!this.startingDate.isBefore(this.endingDate)) {
-            throw new HEException(ACTIVITY_START_AFTER_END);
+            throw new HEException(SUGGESTION_START_AFTER_END);
         }
     }
 
-    private void themesAreApproved() {
-        for (Theme theme : this.themes) {
-            if (theme.getState() != Theme.State.APPROVED) {
-                throw new HEException(THEME_NOT_APPROVED, theme.getCompleteName());
-            }
+
+    private void descriptionHasMinLength() {
+        if (this.description != null && this.description.length() < 10) {
+            throw new HEException(SUGGESTION_LENGTH_TOO_SHORT);
         }
     }
 
-    private void nameIsUnique() {
-        if (this.institution.getActivities().stream()
-                .anyMatch(activity -> activity != this && activity.getName().equals(this.getName()))) {
-            throw new HEException(ACTIVITY_ALREADY_EXISTS);
+
+    private void validateApplicationDeadline() {
+        if (this.applicationDeadline.isBefore(this.creationDate.plusDays(7))) {
+            System.out.println("Lançando exceção: " + SUGGESTION_DEADLINE_TOO_CLOSE);
+            throw new HEException(SUGGESTION_DEADLINE_TOO_CLOSE);
         }
     }
 
-    private void suspensionJustificationTextSize() {
-        if (this.state != State.SUSPENDED) {
-            return;
-        }
-
-        if (this.suspensionJustification == null) {
-            throw new HEException(ACTIVITY_SUSPENSION_JUSTIFICATION_INVALID);
-        }
-
-        var textSize = this.suspensionJustification.length();
-        if (textSize < MIN_JUSTIFICATION_SIZE || textSize > MAX_JUSTIFICATION_SIZE) {
-            throw new HEException(ACTIVITY_SUSPENSION_JUSTIFICATION_INVALID);
-        }
-    }
-
-    private void suspensionBeforeEnd() {
-        if (this.suspensionDate != null && this.suspensionDate.isAfter(this.endingDate)) {
-            throw new HEException(ACTIVITY_SUSPENSION_AFTER_END);
-        }
-    }*/
 
 }
