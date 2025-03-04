@@ -21,11 +21,11 @@ public class VolunteerProfile {
     private Integer numTotalAssessments;
     private Double averageRating;
 
-    /* @OneToOne(mappedBy = "volunteerProfile")
+    @OneToOne
     private Volunteer volunteer;
 
     @OneToMany(mappedBy = "volunteerProfile")
-    private List<Participation> participations = new ArrayList<>(); */
+    private List<Participation> participations = new ArrayList<>();
 
     public VolunteerProfile() {
     }
