@@ -197,14 +197,14 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
     }
     
 
-    /*
+    
     // same name suggestion by that volunteer - CHECK IF CORRECT AFTER INVARIANTS FINISHED
     @Unroll
     def "create suggestion violate unique name per volunteer invariant"() {
         given:
         otherActivitySuggestion.getName() >> SUGGESTION_NAME_2
         institution.getSuggestions() >> [otherActivitySuggestion]
-        volunteer.getSuggestions >> [otherActivitySuggestion]
+        volunteer.getSuggestions() >> [otherActivitySuggestion]
 
         and: "a suggestion dto"
         activitySuggestionDto = new ActivitySuggestionDto()
@@ -212,7 +212,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
         activitySuggestionDto.setParticipantsNumberLimit(1)
         activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
-        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_EIGHT_DAYS))
         activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
         activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
@@ -223,7 +223,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         def error = thrown(HEException)
         error.getErrorMessage() == ErrorMessage.SUGGESTION_MADE_BY_SAME_VOLUNTEER
     }
-    */
+    
     
     // description shorter than 10 caracters - CHECK IF CORRECT AFTER INVARIANTS FINISHED
     @Unroll

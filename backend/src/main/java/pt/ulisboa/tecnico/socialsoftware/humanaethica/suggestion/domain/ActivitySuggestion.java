@@ -21,6 +21,8 @@ import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMes
 import java.io.*;
 
 import java.util.List;
+import java.util.ArrayList;
+
 
 
 @Entity
@@ -251,6 +253,10 @@ public class ActivitySuggestion {
     private void suggestionHasUniqueName() {
         String ActivityNameSuggested = this.name;
         List<ActivitySuggestion> suggestions = this.volunteer.getSuggestions();
+        if (suggestions == null) {
+            suggestions = new ArrayList<>();
+        }
+
         for(ActivitySuggestion suggestion : suggestions){
             if (suggestion.getName().equals(ActivityNameSuggested)) {
                 throw new HEException(SUGGESTION_MADE_BY_SAME_VOLUNTEER);
