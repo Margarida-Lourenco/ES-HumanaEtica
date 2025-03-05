@@ -182,7 +182,7 @@ public class ActivitySuggestion {
         applicationBeforeStart();
         startBeforeEnd();
         descriptionHasMinLength();
-         //nameIsUniqueForVolunteer();
+        suggestionHasUniqueName();
         validateApplicationDeadline();
     }
 
@@ -248,6 +248,15 @@ public class ActivitySuggestion {
         }
     }
 
+    private void suggestionHasUniqueName() {
+        String ActivityNameSuggested = this.name;
+        List<ActivitySuggestion> suggestions = this.volunteer.getSuggestions();
+        for(ActivitySuggestion suggestion : suggestions){
+            if (suggestion.getName().equals(ActivityNameSuggested)) {
+                throw new HEException(SUGGESTION_MADE_BY_SAME_VOLUNTEER);
+            }
+        }
+    }
 
     private void validateApplicationDeadline() {
         if (this.applicationDeadline.isBefore(this.creationDate.plusDays(7))) {
