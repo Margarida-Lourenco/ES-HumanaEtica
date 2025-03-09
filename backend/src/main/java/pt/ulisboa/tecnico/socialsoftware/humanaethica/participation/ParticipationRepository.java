@@ -17,4 +17,7 @@ public interface ParticipationRepository extends JpaRepository<Participation, In
 
     @Query("SELECT p FROM Participation p WHERE p.volunteer.id = :volunteerId")
     List<Participation> getParticipationsForVolunteerId(Integer volunteerId);
+
+    @Query("SELECT p FROM Participation p WHERE p.volunteerProfile.id = :volunteerProfileId")
+    List<Participation> getParticipationsForVolunteerProfileId(Integer volunteerProfileId);
 }

@@ -133,6 +133,14 @@ public class Participation {
         this.volunteer.addParticipation(this);
     }
 
+    public void setVolunteerProfile(VolunteerProfile volunteerProfile) {
+        this.volunteerProfile = volunteerProfile;
+    }
+
+    public void removeVolunteerProfile(VolunteerProfile volunteerProfile) {
+        this.volunteerProfile = null;
+    }
+
     private void verifyInvariants() {
         participateOnce();
         numberOfParticipantsLessOrEqualLimit();

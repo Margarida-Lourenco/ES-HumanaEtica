@@ -123,12 +123,12 @@ public class VolunteerProfile {
 
     public void addParticipation(Participation participation) {
       participations.add(participation);
-      //participation.addVolunteerProfile(this);
+      participation.setVolunteerProfile(this);
     }
 
     public void removeParticipation(Participation participation) {
       this.participations.remove(participation);
-      //participation.removeVolunteerProfile(this);
+      participation.removeVolunteerProfile(this);
       
     }
 
