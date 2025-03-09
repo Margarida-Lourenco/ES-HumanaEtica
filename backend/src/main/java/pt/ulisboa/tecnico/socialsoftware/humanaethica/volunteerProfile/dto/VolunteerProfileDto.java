@@ -1,5 +1,8 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto;
 
+import java.util.List;
+
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain.VolunteerProfile;
 
 public class VolunteerProfileDto {
@@ -9,11 +12,12 @@ public class VolunteerProfileDto {
   private Integer numTotalParticipations;
   private Integer numTotalAssessments;
   private Double averageRating;
+  private List<ParticipationDto> participations;
 
   public VolunteerProfileDto() {
   }
 
-  public VolunteerProfileDto(VolunteerProfile volunteerProfile, boolean deepCopyVolunteer) { 
+  public VolunteerProfileDto(VolunteerProfile volunteerProfile) { 
     setId(volunteerProfile.getId());
     setShortBio(volunteerProfile.getShortBio());
     setNumTotalEnrollments(volunteerProfile.getNumTotalAssessments());
@@ -69,5 +73,14 @@ public class VolunteerProfileDto {
   public void setAverageRating(Double averageRating) {
     this.averageRating = averageRating;
   }
+
+  public List<ParticipationDto> getParticipations() {
+    return participations;
+  }
+  
+  public void setParticipations(List<ParticipationDto> participations) {
+    this.participations = participations;
+  }
   
 } 
+

@@ -37,9 +37,9 @@ public class VolunteerProfile {
       setNumTotalAssessments(volunteerProfileDto.getNumTotalAssessments());
       setAverageRating(volunteerProfileDto.getAverageRating()); 
 
-      /* for(Participation participation : participations) {
+      for(Participation participation : participations) {
         addParticipation(participation);
-      } */
+      }
 
       //verifyInvariants();
     } 
@@ -50,8 +50,7 @@ public class VolunteerProfile {
       setNumTotalParticipations(volunteerProfileDto.getNumTotalParticipations());
       setNumTotalAssessments(volunteerProfileDto.getNumTotalAssessments());
       setAverageRating(volunteerProfileDto.getAverageRating());
- 
-      //setParticipations();
+      setParticipations(participations);
 
 
       //verifyInvariants();
@@ -102,11 +101,11 @@ public class VolunteerProfile {
     }
 
 
-    /*public List<Participation> getParticipations() {
+    public List<Participation> getParticipations() {
       return participations;
-    } */
+    }
 
-    /* public void setParticipations(List<Participation> newParticipations) {
+    public void setParticipations(List<Participation> newParticipations) {
       List<Participation> oldParticipations = new ArrayList<>(this.participations);
   
       newParticipations.forEach(newParticipation -> {
@@ -120,7 +119,18 @@ public class VolunteerProfile {
           removeParticipation(participation);
         }
       });
-  } */
+  }
+
+    public void addParticipation(Participation participation) {
+      participations.add(participation);
+      //participation.addVolunteerProfile(this);
+    }
+
+    public void removeParticipation(Participation participation) {
+      this.participations.remove(participation);
+      //participation.removeVolunteerProfile(this);
+      
+    }
 
     // define invariants here
   }

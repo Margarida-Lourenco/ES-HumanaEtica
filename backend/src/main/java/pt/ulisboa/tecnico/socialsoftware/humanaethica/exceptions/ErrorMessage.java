@@ -66,6 +66,9 @@ public enum ErrorMessage {
     REPORT_ACTIVTIY_IS_ALREADY_REPORTED("The activity is already reported"),
     REPORT_AFTER_ACTIVTY_CLOSED("The activity period is already closed"),
     REPORT_NOT_FOUND("Report not found with id %d"),
+
+    // Volunteer Profile
+    VOLUNTEER_PROFILE_NOT_FOUND("Volunteer profile not found with id %d"),
     ;
 
     public final String label;
