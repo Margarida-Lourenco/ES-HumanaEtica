@@ -228,6 +228,10 @@ class SpockTest extends Specification {
     public static final String ACTIVITY_DESCRIPTION_2 = "activity description 2"
     public static final String ACTIVITY_SUSPENSION_JUSTIFICATION_VALID = "This is a valid justification."
 
+    // volunteer profile
+    public static final String VOLUNTEER_PROFILE_SHORT_BIO_1 = "short personal bio"
+    
+
     @Autowired
     ActivityRepository activityRepository
 
