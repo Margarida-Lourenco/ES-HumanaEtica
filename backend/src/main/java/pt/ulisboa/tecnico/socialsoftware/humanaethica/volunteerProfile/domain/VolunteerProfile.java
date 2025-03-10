@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "volunteer profiles")
+@Table(name = "volunteerProfiles")
 public class VolunteerProfile {
 
     @Id
@@ -30,7 +30,7 @@ public class VolunteerProfile {
     public VolunteerProfile() {
     }
 
-    public VolunteerProfile(VolunteerProfileDto volunteerProfileDto, Volunteer volunteer, List<Participation> participations) {
+    public VolunteerProfile(VolunteerProfileDto volunteerProfileDto, Volunteer volunteer) {
       setShortBio(volunteerProfileDto.getShortBio());
       setNumTotalEnrollments(volunteerProfileDto.getNumTotalEnrollments());
       setNumTotalParticipations(volunteerProfileDto.getNumTotalParticipations());
@@ -43,18 +43,6 @@ public class VolunteerProfile {
 
       //verifyInvariants();
     } 
-
-   public void update(VolunteerProfileDto volunteerProfileDto, List<Participation> participations) {
-      setShortBio(volunteerProfileDto.getShortBio());
-      setNumTotalEnrollments(volunteerProfileDto.getNumTotalEnrollments());
-      setNumTotalParticipations(volunteerProfileDto.getNumTotalParticipations());
-      setNumTotalAssessments(volunteerProfileDto.getNumTotalAssessments());
-      setAverageRating(volunteerProfileDto.getAverageRating());
-      setParticipations(participations);
-
-
-      //verifyInvariants();
-    }
 
     public Integer getId() {
       return id;
@@ -100,6 +88,13 @@ public class VolunteerProfile {
       this.averageRating = averageRating;
     }
 
+    public Volunteer getVolunteer() {
+      return volunteer;
+    }
+
+    public void setVolunteer(Volunteer volunteer) {
+      this.volunteer = volunteer;
+    }
 
     public List<Participation> getParticipations() {
       return participations;
