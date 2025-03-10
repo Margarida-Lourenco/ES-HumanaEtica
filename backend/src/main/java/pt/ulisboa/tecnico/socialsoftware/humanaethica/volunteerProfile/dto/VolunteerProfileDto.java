@@ -24,6 +24,10 @@ public class VolunteerProfileDto {
     setNumTotalParticipations(volunteerProfile.getNumTotalParticipations());
     setNumTotalAssessments(volunteerProfile.getNumTotalAssessments());
     setAverageRating(volunteerProfile.getAverageRating());
+
+    this.participations = volunteerProfile.getParticipations().stream()
+      .map(participation -> new ParticipationDto(participation, volunteerProfile.getVolunteer().getRole()))
+      .toList();
   }
 
   public Integer getId() {
@@ -76,10 +80,6 @@ public class VolunteerProfileDto {
 
   public List<ParticipationDto> getParticipations() {
     return participations;
-  }
-  
-  public void setParticipations(List<ParticipationDto> participations) {
-    this.participations = participations;
   }
   
 } 

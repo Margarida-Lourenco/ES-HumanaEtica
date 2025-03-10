@@ -2,6 +2,7 @@ package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain;
 
 import jakarta.persistence.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.VolunteerProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
@@ -26,6 +27,9 @@ public class VolunteerProfile {
     @OneToOne
     private Volunteer volunteer;
 
+    @Transient
+    private ActivityRepository activityRepository;
+
     @OneToMany(mappedBy = "volunteerProfile")
     private List<Participation> participations = new ArrayList<>();
 
@@ -39,9 +43,11 @@ public class VolunteerProfile {
       setNumTotalAssessments(volunteerProfileDto.getNumTotalAssessments());
       setAverageRating(volunteerProfileDto.getAverageRating()); 
 
-      for(Participation participation : participations) {
-        addParticipation(participation);
-      }
+      this.participations = volunteerProfileDto.getParticipations().stream()
+        .map(participationDto -> new Participation(
+          activityRepository.findById(participationDto.getActivityId())
+            .orElseThrow(() -> new HEException(ErrorMessage.ACTIVITY_NOT_FOUND, participationDto.getActivityId())),volunteer, participationDto))
+        .toList();
 
       verifyInvariants();
     }
@@ -127,9 +133,8 @@ public class VolunteerProfile {
       this.participations.remove(participation);
       participation.removeVolunteerProfile(this);
       
-    }
+    } 
 
-    // define invariants here
     private void verifyInvariants() {
       shortBioIsRequired();
       numTotalEnrollmentsIsRequired();
