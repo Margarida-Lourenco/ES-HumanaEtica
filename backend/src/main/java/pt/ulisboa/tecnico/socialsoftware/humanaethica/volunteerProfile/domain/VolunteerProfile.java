@@ -108,32 +108,6 @@ public class VolunteerProfile {
       return participations;
     }
 
-    public void setParticipations(List<Participation> newParticipations) {
-      List<Participation> oldParticipations = new ArrayList<>(this.participations);
-  
-      newParticipations.forEach(newParticipation -> {
-        if (!this.participations.contains(newParticipation)) {
-          addParticipation(newParticipation);
-        }
-      });
-  
-      oldParticipations.forEach(participation -> {
-        if (!newParticipations.contains(participation)) {
-          removeParticipation(participation);
-        }
-      });
-  }
-
-    public void addParticipation(Participation participation) {
-      participations.add(participation);
-      participation.setVolunteerProfile(this);
-    }
-
-    public void removeParticipation(Participation participation) {
-      this.participations.remove(participation);
-      participation.removeVolunteerProfile(this);
-      
-    } 
 
     private void verifyInvariants() {
       shortBioIsRequired();
