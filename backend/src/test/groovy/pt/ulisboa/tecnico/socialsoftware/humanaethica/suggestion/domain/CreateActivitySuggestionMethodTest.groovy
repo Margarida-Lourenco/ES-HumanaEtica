@@ -30,7 +30,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.description = SUGGESTION_DESCRIPTION_1
         activitySuggestionDto.startingDate = DateHandler.toISOString(IN_NINE_DAYS)
         activitySuggestionDto.endingDate = DateHandler.toISOString(IN_TEN_DAYS)
-        activitySuggestionDto.applicationDeadline = DateHandler.toISOString(IN_EIGHT_DAYS)
+        activitySuggestionDto.applicationDeadline = DateHandler.toISOString(IN_SEVEN_DAYS_AND_FIVE_MIN)
     }
 
     def "create suggestion with volunteer and institution, has another suggestion"() {
@@ -51,7 +51,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         result.getDescription() == SUGGESTION_DESCRIPTION_1
         result.getStartingDate() == IN_NINE_DAYS
         result.getEndingDate() == IN_TEN_DAYS
-        result.getApplicationDeadline() == IN_EIGHT_DAYS
+        result.getApplicationDeadline() == IN_SEVEN_DAYS_AND_FIVE_MIN
         and: "invocations"
         1 * institution.addSuggestion(_)
         1 * volunteer.addSuggestion(_)
@@ -71,7 +71,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setRegion(region)
         activitySuggestionDto.setParticipantsNumberLimit(1)
         activitySuggestionDto.setDescription(description)
-        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS_AND_FIVE_MIN))
         activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
         activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
@@ -147,7 +147,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
         activitySuggestionDto.setParticipantsNumberLimit(participants)
         activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
-        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS_AND_FIVE_MIN))
         activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
         activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
@@ -212,7 +212,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
         activitySuggestionDto.setParticipantsNumberLimit(1)
         activitySuggestionDto.setDescription(SUGGESTION_DESCRIPTION_1)
-        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_EIGHT_DAYS))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS_AND_FIVE_MIN))
         activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
         activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
@@ -239,7 +239,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         activitySuggestionDto.setRegion(SUGGESTION_REGION_1)
         activitySuggestionDto.setParticipantsNumberLimit(1)
         activitySuggestionDto.setDescription("short")
-        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_EIGHT_DAYS))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(IN_SEVEN_DAYS_AND_FIVE_MIN))
         activitySuggestionDto.setStartingDate(DateHandler.toISOString(IN_NINE_DAYS))
         activitySuggestionDto.setEndingDate(DateHandler.toISOString(IN_TEN_DAYS))
 
