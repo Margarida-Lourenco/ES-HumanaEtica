@@ -53,11 +53,9 @@ public class ActivitySuggestionService {
         institutionRepository.findById(institutionId).
                 orElseThrow(() -> new HEException(INSTITUTION_NOT_FOUND, institutionId));
 
-        return suggestionRepository.findAll().stream()
-                .filter(activity -> activity.getInstitution().getId().equals(institutionId))
-                .map(activity-> new ActivitySuggestionDto(activity))
-                .sorted(Comparator.comparing(ActivitySuggestionDto::getName, String.CASE_INSENSITIVE_ORDER))
-                .toList();
+        return suggestionRepository.getActivitySuggestionsByInstitution(institutionId).stream()
+            .map(ActivitySuggestionDto::new)
+            .toList();
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
