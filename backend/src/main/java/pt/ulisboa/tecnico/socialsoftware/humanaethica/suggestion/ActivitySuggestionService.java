@@ -37,7 +37,7 @@ public class ActivitySuggestionService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public List<ActivitySuggestionDto> getActivitySuggestionsByInstitution(Integer institutionId){
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        /*Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         int userId = ((AuthUser) authentication.getPrincipal()).getUser().getId();
         String username = ((AuthUser) authentication.getPrincipal()).getUsername();
 
@@ -46,9 +46,10 @@ public class ActivitySuggestionService {
 
         if (!member.getInstitution().getId().equals(institutionId)) {
             throw new HEException(ErrorMessage.ACCESS_DENIED);
-        }
+        }*/
 
         // verify if institution exists
+        if(institutionId == null) throw new HEException(INSTITUTION_NOT_FOUND);
         institutionRepository.findById(institutionId).
                 orElseThrow(() -> new HEException(INSTITUTION_NOT_FOUND, institutionId));
 
@@ -63,7 +64,9 @@ public class ActivitySuggestionService {
     public ActivitySuggestionDto createActivitySuggestion(Integer userId, Integer institutionId, 
     ActivitySuggestionDto activitySuggestionDto){
         if (userId == null) throw new HEException(USER_NOT_FOUND);
+
         Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
+        if(institutionId == null) throw new HEException(INSTITUTION_NOT_FOUND);
         Institution institution = (Institution) institutionRepository.findById(institutionId).orElseThrow(() -> new HEException(INSTITUTION_NOT_FOUND, institutionId));
         
         ActivitySuggestion activitySuggestion = new ActivitySuggestion(activitySuggestionDto, institution, volunteer);

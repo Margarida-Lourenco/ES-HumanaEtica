@@ -254,11 +254,11 @@ public class ActivitySuggestion {
         String ActivityNameSuggested = this.name;
         List<ActivitySuggestion> suggestions = this.volunteer.getSuggestions();
         if (suggestions == null) {
-            suggestions = new ArrayList<>();
+            return;
         }
 
         for(ActivitySuggestion suggestion : suggestions){
-            if (suggestion.getName().equals(ActivityNameSuggested)) {
+            if (suggestion.getName().equals(ActivityNameSuggested) && suggestion != this) {
                 throw new HEException(SUGGESTION_MADE_BY_SAME_VOLUNTEER);
             }
         }

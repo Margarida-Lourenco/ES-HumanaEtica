@@ -35,7 +35,6 @@ public class ActivitySuggestionDto {
         setEndingDate(DateHandler.toISOString(suggestion.getEndingDate()));
         setApplicationDeadline(DateHandler.toISOString(suggestion.getApplicationDeadline()));
 
-
     }
 
     public Integer getId() {

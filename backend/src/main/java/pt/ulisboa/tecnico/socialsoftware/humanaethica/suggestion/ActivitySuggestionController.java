@@ -29,7 +29,7 @@ public class ActivitySuggestionController {
     }
 
     @PostMapping("/institutions/{institutionId}/suggestions")
-    @PreAuthorize("(hasRole('VOLUNTEER'))")
+    @PreAuthorize("(hasRole('ROLE_VOLUNTEER'))")
     public ActivitySuggestionDto createActivitySuggestion(Principal principal, 
     @PathVariable Integer institutionId, @Valid @RequestBody ActivitySuggestionDto activitySuggestionDto) {
         int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();

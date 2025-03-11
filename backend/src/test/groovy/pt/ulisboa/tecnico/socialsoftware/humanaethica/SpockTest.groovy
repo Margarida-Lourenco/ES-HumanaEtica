@@ -275,19 +275,24 @@ class SpockTest extends Specification {
     @Autowired
     ActivitySuggestionService activitySuggestionService
 
-    def createActivitySuggestionDto(id, name, region, number, description,start, end, deadline) {
+    def createActivitySuggestionDto(id, name, region, number, description,creation, start, end, deadline) {
         def activitySuggestionDto = new ActivitySuggestionDto()
         activitySuggestionDto.setId(id)
         activitySuggestionDto.setName(name)
         activitySuggestionDto.setRegion(region)
         activitySuggestionDto.setParticipantsNumberLimit(number)
         activitySuggestionDto.setDescription(description)
-        //activitySuggestionDto.setState(state)
-        //activitySuggestionDto.setCreationDate(DateHandler.toISOString(creation))
+        activitySuggestionDto.setCreationDate(DateHandler.toISOString(creation) )
         activitySuggestionDto.setStartingDate(DateHandler.toISOString(start))
         activitySuggestionDto.setEndingDate(DateHandler.toISOString(end))
         activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(deadline))
         activitySuggestionDto
+    }
+
+    def saveSuggestion(institution, volunteer, suggestionDto) {
+        def suggestion = new ActivitySuggestion(suggestionDto, institution, volunteer)
+        activitySuggestionRepository.save(suggestion)
+        return suggestion
     }
 
     // enrollment

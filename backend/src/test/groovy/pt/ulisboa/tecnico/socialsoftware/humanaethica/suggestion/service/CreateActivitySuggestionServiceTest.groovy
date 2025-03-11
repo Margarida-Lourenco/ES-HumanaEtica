@@ -42,7 +42,7 @@ class CreateActivitySuggestionServiceTest extends SpockTest {
     def "create activity suggestion"() {
         given:
         def activitySuggestionDto = createActivitySuggestionDto(
-            1, SUGGESTION_NAME_1, SUGGESTION_REGION_1, 1, SUGGESTION_DESCRIPTION_1,
+            1, SUGGESTION_NAME_2, SUGGESTION_REGION_2, 1, SUGGESTION_DESCRIPTION_2,
             NOW, IN_NINE_DAYS, IN_TEN_DAYS, IN_EIGHT_DAYS
         )
 
@@ -52,9 +52,9 @@ class CreateActivitySuggestionServiceTest extends SpockTest {
         def result = activitySuggestionService.createActivitySuggestion(volunteer.id, institution.id, activitySuggestionDto)
 
         then:
-        result.name == SUGGESTION_NAME_1
-        result.description == SUGGESTION_DESCRIPTION_1
-        result.region == SUGGESTION_REGION_1
+        result.name == SUGGESTION_NAME_2
+        result.description == SUGGESTION_DESCRIPTION_2
+        result.region == SUGGESTION_REGION_2
         result.participantsNumberLimit == 1
         result.startingDate != null
         result.endingDate != null
@@ -64,11 +64,14 @@ class CreateActivitySuggestionServiceTest extends SpockTest {
         activitySuggestionRepository.findAll().size() == initialSize + 1 
 
         def storedSuggestion = activitySuggestionRepository.findAll().get(initialSize)
-        storedSuggestion.name == SUGGESTION_NAME_1
-        storedSuggestion.region == SUGGESTION_REGION_1
-        storedSuggestion.description == SUGGESTION_DESCRIPTION_1
+        storedSuggestion.name == SUGGESTION_NAME_2
+        storedSuggestion.region == SUGGESTION_REGION_2
+        storedSuggestion.description == SUGGESTION_DESCRIPTION_2
         storedSuggestion.institution.id == institution.id
         storedSuggestion.volunteer.id == volunteer.id
+
+        cleanup:
+        deleteAll()
     }
 
 
