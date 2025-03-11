@@ -196,9 +196,6 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         IN_TWO_DAYS     | IN_SEVEN_DAYS | IN_TWO_DAYS   || ErrorMessage.SUGGESTION_START_AFTER_END
     }
     
-
-    
-    // same name suggestion by that volunteer - CHECK IF CORRECT AFTER INVARIANTS FINISHED
     @Unroll
     def "create suggestion violate unique name per volunteer invariant"() {
         given:
@@ -225,7 +222,6 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
     }
     
     
-    // description shorter than 10 caracters - CHECK IF CORRECT AFTER INVARIANTS FINISHED
     @Unroll
     def "create suggestion violate description lenght invariant"() {
         given:
@@ -252,8 +248,6 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
     }
 
 
-
-    // deadline deve é menos de 7 dias - CHECK IF CORRECT AFTER INVARIANTS FINISHED
     @Unroll
     def "create suggestion violate deadline distance to creation date invariant"() {
         given:
@@ -281,7 +275,7 @@ class CreateActivitySuggestionMethodTest extends SpockTest {
         where:
         deadline        || errorMessage
         IN_TWO_DAYS     || ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE
-        IN_SEVEN_DAYS   || ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE // or null?
+        IN_SEVEN_DAYS   || ErrorMessage.SUGGESTION_DEADLINE_TOO_CLOSE
     }
 
 
