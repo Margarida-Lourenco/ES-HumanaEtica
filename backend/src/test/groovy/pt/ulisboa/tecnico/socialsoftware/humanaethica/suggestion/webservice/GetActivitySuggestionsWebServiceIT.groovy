@@ -5,8 +5,10 @@ import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.web.reactive.function.client.WebClient
+import org.springframework.web.reactive.function.client.WebClientResponseException
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.SpockTest
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler
+import org.springframework.http.HttpStatus
 
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.domain.ActivitySuggestion
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.dto.ActivitySuggestionDto
@@ -53,7 +55,7 @@ class GetActivitySuggestionsWebServiceIT extends SpockTest {
     }
 
     def "get suggestions"() {
-        given:
+        given: "member login"
         demoMemberLogin()
         
         when:
@@ -79,20 +81,36 @@ class GetActivitySuggestionsWebServiceIT extends SpockTest {
         deleteAll()
     }
 
-    
+    def 'institution does not exist'() {
+        when:
+        def response = webClient.get()
+                .uri('/institutions/' + '222' + '/assessments')
+                .headers(httpHeaders -> httpHeaders.putAll(headers))
+                .retrieve()
+                .bodyToFlux(ActivitySuggestionDto.class)
+                .collectList()
+                .block()
 
-    // def 'institution does not exist'() {
-    //     when:
-    //     def response = webClient.get()
-    //             .uri('/institutions/' + '222' + '/assessments')
-    //             .headers(httpHeaders -> httpHeaders.putAll(headers))
-    //             .retrieve()
-    //             .bodyToFlux(AssessmentDto.class)
-    //             .collectList()
-    //             .block()
+        then:
+        def error = thrown(WebClientResponseException)
+        error.statusCode == HttpStatus.BAD_REQUEST
+    }
 
-    //     then:
-    //     def error = thrown(WebClientResponseException)
-    //     error.statusCode == HttpStatus.BAD_REQUEST
-    // }
+    def 'volunteer tries to get suggestions'() {
+        given: "login volunteer"
+        demoVolunteerLogin()
+
+        when:
+        def response = webClient.get()
+                .uri('/institutions/' + institution.id + '/suggestions')
+                .headers(httpHeaders -> httpHeaders.putAll(headers))
+                .retrieve()
+                .bodyToFlux(ActivitySuggestionDto.class)
+                .collectList()
+                .block()
+
+        then: "error is thrown"
+        def error = thrown(WebClientResponseException)
+        error.statusCode == HttpStatus.FORBIDDEN
+    }
 }
