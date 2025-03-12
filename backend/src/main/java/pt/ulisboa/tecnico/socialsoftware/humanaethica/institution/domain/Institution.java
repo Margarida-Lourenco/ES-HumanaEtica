@@ -2,8 +2,10 @@ package pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain;
 
 import jakarta.persistence.*;
 import org.springframework.security.crypto.keygen.KeyGenerators;
+
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.Activity;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.domain.InstitutionProfile;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.domain.Theme;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
@@ -48,6 +50,9 @@ public class Institution {
 
     @OneToMany(mappedBy = "institution" )
     private List<Assessment> assessments = new ArrayList<>();
+
+    @OneToOne(mappedBy = "institution", cascade = CascadeType.ALL)
+    private InstitutionProfile profile;
 
     public Institution() {
     }
@@ -189,5 +194,30 @@ public class Institution {
 
     public void deleteAssessment(Assessment assessment) {
         this.assessments.remove(assessment);
+    }
+
+    public InstitutionProfile getProfile() {
+        return profile;
+    }
+
+    public void setProfile(InstitutionProfile profile) {
+        this.profile = profile;
+        
+        // Ensure bidirectional association
+        if (profile != null && profile.getInstitution() != this) {
+            profile.setInstitution(this);
+        }
+    }
+
+    public InstitutionProfile createProfile(String shortDescription, int numMembers, 
+                                          int numActivities, int numAssessments, 
+                                          int numVolunteers, double averageRating,
+                                          List<Assessment> selectedAssessments) {
+        InstitutionProfile profile = new InstitutionProfile(
+            this, shortDescription, numMembers, numActivities,
+            numAssessments, numVolunteers, averageRating, selectedAssessments
+        );
+        setProfile(profile);
+        return profile;
     }
 }

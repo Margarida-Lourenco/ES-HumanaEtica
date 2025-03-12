@@ -2,6 +2,7 @@ package pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.dto;
 
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.dto.ActivityDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.dto.InstitutionProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.dto.ThemeDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
 
@@ -25,6 +26,8 @@ public class InstitutionDto {
     private List<ThemeDto> themeDto = new ArrayList<>();
 
     private List<ActivityDto> activityDto = new ArrayList<>();
+    
+    private InstitutionProfileDto profile;
 
     public InstitutionDto(){
     }
@@ -36,6 +39,9 @@ public class InstitutionDto {
         setNif(institution.getNIF());
         setActive(institution.isActive());
         setCreationDate(DateHandler.toISOString(institution.getCreationDate()));
+        if (institution.getProfile() != null) {
+            setProfile(new InstitutionProfileDto(institution.getProfile()));
+        }
     }
 
     public InstitutionDto(Institution institution, boolean deepCopyThemes, boolean deepCopyActivities){
@@ -45,6 +51,9 @@ public class InstitutionDto {
         setNif(institution.getNIF());
         setActive(institution.isActive());
         setCreationDate(DateHandler.toISOString(institution.getCreationDate()));
+        if (institution.getProfile() != null) {
+            setProfile(new InstitutionProfileDto(institution.getProfile()));
+        }
         if (deepCopyThemes) {
             this.themeDto = institution.getThemes().stream()
                     .map(theme-> new ThemeDto(theme,false, true, false))
@@ -125,5 +134,13 @@ public class InstitutionDto {
 
     public void setActivities(List<ActivityDto> activityDto) {
         this.activityDto = activityDto;
+    }
+
+    public InstitutionProfileDto getProfile() {
+        return profile;
+    }
+
+    public void setProfile(InstitutionProfileDto profile) {
+        this.profile = profile;
     }
 }
