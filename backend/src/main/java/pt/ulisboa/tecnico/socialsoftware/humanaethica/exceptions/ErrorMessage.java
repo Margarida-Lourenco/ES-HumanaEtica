@@ -66,6 +66,17 @@ public enum ErrorMessage {
     REPORT_ACTIVTIY_IS_ALREADY_REPORTED("The activity is already reported"),
     REPORT_AFTER_ACTIVTY_CLOSED("The activity period is already closed"),
     REPORT_NOT_FOUND("Report not found with id %d"),
+
+    // Institution Profile
+    INSTITUTION_NULL("Institution cannot be null"),
+    SHORT_DESCRIPTION_TOO_SHORT("Short description is too short. Minimum length is %s characters"),
+    NEGATIVE_NUMBER_OF_MEMBERS("Number of members cannot be negative"),
+    NEGATIVE_NUMBER_OF_ACTIVITIES("Number of activities cannot be negative"),
+    NEGATIVE_NUMBER_OF_ASSESSMENTS("Number of assessments cannot be negative"),
+    NEGATIVE_NUMBER_OF_VOLUNTEERS("Number of volunteers cannot be negative"),
+    INSUFFICIENT_SELECTED_ASSESSMENTS("Insufficient selected assessments. Minimum percentage is %s%%"),
+    INSUFFICIENT_RECENT_ASSESSMENTS("Insufficient recent assessments. Minimum percentage is %s%% of most recent assessments"),
+
     ;
 
     public final String label;
