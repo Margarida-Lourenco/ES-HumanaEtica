@@ -84,7 +84,7 @@ class GetActivitySuggestionsWebServiceIT extends SpockTest {
     def 'institution does not exist'() {
         when:
         def response = webClient.get()
-                .uri('/institutions/' + '222' + '/assessments')
+                .uri('/institutions/' + '222' + '/suggestions')
                 .headers(httpHeaders -> httpHeaders.putAll(headers))
                 .retrieve()
                 .bodyToFlux(ActivitySuggestionDto.class)
