@@ -97,6 +97,9 @@ class GetActivitySuggestionsWebServiceIT extends SpockTest {
         then:
         def error = thrown(WebClientResponseException)
         error.statusCode == HttpStatus.BAD_REQUEST
+
+        cleanup:
+        deleteAll()
     }
 
     def 'volunteer tries to get suggestions'() {
@@ -115,5 +118,8 @@ class GetActivitySuggestionsWebServiceIT extends SpockTest {
         then: "error is thrown"
         def error = thrown(WebClientResponseException)
         error.statusCode == HttpStatus.FORBIDDEN
+
+        cleanup:
+        deleteAll()
     }
 }

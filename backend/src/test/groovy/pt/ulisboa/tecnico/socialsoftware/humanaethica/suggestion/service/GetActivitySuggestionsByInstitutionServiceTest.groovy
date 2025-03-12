@@ -82,6 +82,9 @@ class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
         suggestionsByInstitution.size() == 3
         suggestionsByInstitution.get(1).getName() == SUGGESTION_NAME_1
         suggestionsByInstitution.get(2).getName() == SUGGESTION_NAME_2
+
+        cleanup:
+        deleteAll()
     }
 
     def "get one suggestion of an institution"() {
@@ -112,6 +115,9 @@ class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
         then:
         suggestionsByInstitution.size() == 2
         suggestionsByInstitution.get(1).getName() == SUGGESTION_NAME_1
+
+        cleanup:
+        deleteAll()
     }
 
     def "institution does not exist or is null: institutionId=#institutionId"() {
