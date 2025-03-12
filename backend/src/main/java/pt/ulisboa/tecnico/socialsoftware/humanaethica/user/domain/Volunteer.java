@@ -1,14 +1,17 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain;
 
-import jakarta.persistence.*;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollment;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.domain.ActivitySuggestion;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
 
 @Entity
 @DiscriminatorValue(User.UserTypes.VOLUNTEER)
@@ -25,6 +28,9 @@ public class Volunteer extends User {
     @OneToMany(mappedBy = "volunteer")
     private List<Report> reports = new ArrayList<>();
 
+    @OneToMany(mappedBy = "volunteer")
+    private List<ActivitySuggestion> suggestions = new ArrayList<>();
+
     public Volunteer() {
     }
 
@@ -34,6 +40,14 @@ public class Volunteer extends User {
 
     public Volunteer(String name, State state) {
         super(name, Role.VOLUNTEER, state);
+    }
+
+    public List<ActivitySuggestion> getSuggestions() {
+        return suggestions;
+    }
+
+    public void addSuggestion(ActivitySuggestion suggestion) {
+        this.suggestions.add(suggestion);
     }
 
     public List<Enrollment> getEnrollments() {

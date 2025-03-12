@@ -42,6 +42,8 @@ public enum ErrorMessage {
     ACTIVITY_SUSPENSION_JUSTIFICATION_INVALID("Activity suspension justification is invalid."),
     ACTIVITY_SUSPENSION_AFTER_END("Activity can't be suspended after ended."),
     ACTIVITY_ALREADY_REPORTED("Activity is already reported with name %s"),
+    ACTIVITY_ALREADY_SUGGESTED_BY_USER("Activity name already used."),
+    INVALID_ACTIVITY_LENGTH("Description too short."),
     ENROLLMENT_NOT_FOUND("Enrollment not found with id %d"),
     ENROLLMENT_REQUIRES_MOTIVATION("To apply to an activity you have to write a motivation longer than 10 characters"),
     ENROLLMENT_VOLUNTEER_IS_ALREADY_ENROLLED("The volunteer is already enrolled"),
@@ -66,6 +68,19 @@ public enum ErrorMessage {
     REPORT_ACTIVTIY_IS_ALREADY_REPORTED("The activity is already reported"),
     REPORT_AFTER_ACTIVTY_CLOSED("The activity period is already closed"),
     REPORT_NOT_FOUND("Report not found with id %d"),
+    
+    // suggestions
+    SUGGESTION_NAME_INVALID("Activity Suggestion Name: %s, is not valid"),
+    SUGGESTION_REGION_NAME_INVALID("Region Name: %s, is not valid"),
+    SUGGESTION_DESCRIPTION_INVALID("Activity Suggestion description: %s, is not valid"), // verify
+    SUGGESTION_INVALID_DATE("Date format for %s is invalid"),
+    SUGGESTION_APPLICATION_DEADLINE_AFTER_START("Activity Suggestion deadline is after start"),
+    SUGGESTION_START_AFTER_END("Activity Suggestion start is after end"),
+    SUGGESTION_MADE_BY_SAME_VOLUNTEER("Activity Suggestion Already made by same volunteer."),
+    SUGGESTION_LENGTH_TOO_SHORT("Activity Suggestion Description too short."),
+    SUGGESTION_DEADLINE_TOO_CLOSE("Activity Suggestion Deadline is not at least 7 days after creation date."),
+    SUGGESTION_SHOULD_HAVE_ONE_TO_FIVE_PARTICIPANTS("Activity Suggestion should have one to five participants"),
+
     ;
 
     public final String label;
