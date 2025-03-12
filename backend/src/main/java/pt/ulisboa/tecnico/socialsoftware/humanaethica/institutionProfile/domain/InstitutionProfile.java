@@ -1,6 +1,7 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.domain;
 
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.dto.InstitutionProfileDto;
@@ -59,37 +60,48 @@ public class InstitutionProfile {
     
     private void checkInvariants() {
         if (institution == null) {
-            throw new HEException("Institution cannot be null");
+            throw new HEException(ErrorMessage.INSTITUTION_NULL);
         }
         
         if (shortDescription == null || shortDescription.length() < MIN_DESCRIPTION_LENGTH) {
-            throw new HEException("Short description must be at least " + MIN_DESCRIPTION_LENGTH + " characters");
+            throw new HEException(ErrorMessage.SHORT_DESCRIPTION_TOO_SHORT, Integer.toString(MIN_DESCRIPTION_LENGTH));
         }
         
         if (numMembers < 0) {
-            throw new HEException("Number of members cannot be negative");
+            throw new HEException(ErrorMessage.NEGATIVE_NUMBER_OF_MEMBERS);
         }
         
         if (numActivities < 0) {
-            throw new HEException("Number of activities cannot be negative");
+            throw new HEException(ErrorMessage.NEGATIVE_NUMBER_OF_ACTIVITIES);
         }
         
         if (numAssessments < 0) {
-            throw new HEException("Number of assessments cannot be negative");
+            throw new HEException(ErrorMessage.NEGATIVE_NUMBER_OF_ASSESSMENTS);
         }
         
         if (numVolunteers < 0) {
-            throw new HEException("Number of volunteers cannot be negative");
-        }
-        
-        if (averageRating < 0 || averageRating > 5) {
-            throw new HEException("Average rating must be between 0 and 5");
+            throw new HEException(ErrorMessage.NEGATIVE_NUMBER_OF_VOLUNTEERS);
         }
         
         if (selectedAssessments != null && numAssessments > 0 && 
             (double) selectedAssessments.size() / numAssessments < MIN_SELECTED_ASSESSMENTS_PERCENTAGE) {
-            throw new HEException("Selected assessments must be at least " + 
-                                  MIN_SELECTED_ASSESSMENTS_PERCENTAGE * 100 + "% of total assessments");
+            throw new HEException(ErrorMessage.INSUFFICIENT_SELECTED_ASSESSMENTS, 
+                                  Double.toString(MIN_SELECTED_ASSESSMENTS_PERCENTAGE * 100));
+        }
+
+        // Calculate how many recent assessments must be included in selection
+        int requiredRecentCount = (int) Math.ceil(selectedAssessments.size() * MIN_RECENT_ASSESSMENTS_PERCENTAGE);
+
+        List<Assessment> assessments = institution.getAssessments();
+        List<Assessment> mostRecent = assessments.stream()
+                .sorted(Comparator.comparing(Assessment::getReviewDate).reversed())
+                .limit(requiredRecentCount)
+                .collect(Collectors.toList());
+        
+        if (selectedAssessments != null && !selectedAssessments.isEmpty() && 
+            !selectedAssessments.containsAll(mostRecent)) {
+            throw new HEException(ErrorMessage.INSUFFICIENT_RECENT_ASSESSMENTS, 
+                                  Double.toString(MIN_RECENT_ASSESSMENTS_PERCENTAGE * 100));
         }
     }
     
