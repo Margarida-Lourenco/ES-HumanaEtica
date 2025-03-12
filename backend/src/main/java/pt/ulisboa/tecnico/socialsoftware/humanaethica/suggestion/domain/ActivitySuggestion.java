@@ -28,9 +28,6 @@ import java.util.ArrayList;
 @Entity
 @Table(name = "activitySuggestion")
 public class ActivitySuggestion {
-    //private static final int MIN_JUSTIFICATION_SIZE = 10;
-    //private static final int MAX_JUSTIFICATION_SIZE = 250;
-
     public enum State {APPROVED, REJECTED, IN_REVIEW}
 
     @Id
@@ -45,9 +42,6 @@ public class ActivitySuggestion {
     private LocalDateTime endingDate;
     private LocalDateTime applicationDeadline;
 
-    //private String suspensionJustification;
-    //private Integer suspendedByUserId;
-    //private LocalDateTime suspensionDate;
     @Column(name = "creation_date")
     private LocalDateTime creationDate;
 
@@ -266,7 +260,7 @@ public class ActivitySuggestion {
 
     private void validateApplicationDeadline() {
         if (this.applicationDeadline.isBefore(this.creationDate.plusDays(7))) {
-            System.out.println("Lançando exceção: " + SUGGESTION_DEADLINE_TOO_CLOSE);
+            System.out.println("Trowing exception: " + SUGGESTION_DEADLINE_TOO_CLOSE);
             throw new HEException(SUGGESTION_DEADLINE_TOO_CLOSE);
         }
     }

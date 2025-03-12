@@ -62,7 +62,6 @@ class CreateActivitySuggestionWebServiceIT extends SpockTest {
                 .block()
 
         then: "check response data"
-        //response.id == 2
         response.name == SUGGESTION_NAME_1
         response.region == SUGGESTION_REGION_1
         response.participantsNumberLimit == 1
@@ -74,7 +73,6 @@ class CreateActivitySuggestionWebServiceIT extends SpockTest {
         and: 'check database data'
         activitySuggestionRepository.count() == 2
         def suggestion = activitySuggestionRepository.findAll().get(1)
-        //suggestion.getId() == 2
         suggestion.getName() == SUGGESTION_NAME_1
         suggestion.getRegion() == SUGGESTION_REGION_1
         suggestion.getParticipantsNumberLimit() == 1

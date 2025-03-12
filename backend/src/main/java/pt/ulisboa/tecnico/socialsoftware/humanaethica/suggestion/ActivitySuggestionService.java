@@ -37,17 +37,6 @@ public class ActivitySuggestionService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public List<ActivitySuggestionDto> getActivitySuggestionsByInstitution(Integer institutionId){
-        /*Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        int userId = ((AuthUser) authentication.getPrincipal()).getUser().getId();
-        String username = ((AuthUser) authentication.getPrincipal()).getUsername();
-
-        Member member = (Member) userRepository.findById(userId)
-            .orElseThrow(() -> new HEException(USER_NOT_FOUND, username));
-
-        if (!member.getInstitution().getId().equals(institutionId)) {
-            throw new HEException(ErrorMessage.ACCESS_DENIED);
-        }*/
-
         // verify if institution exists
         if(institutionId == null) throw new HEException(INSTITUTION_NOT_FOUND);
         institutionRepository.findById(institutionId).

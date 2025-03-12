@@ -34,8 +34,6 @@ class GetActivitySuggestionsWebServiceIT extends SpockTest {
         headers.setContentType(MediaType.APPLICATION_JSON)
 
         institution = institutionService.getDemoInstitution()
-        // def volunteer = authUserService.loginDemoVolunteerAuth().getUser()
-        // volunteer = userRepository.findById(volunteer.id).orElse(null)
         def volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
 
         given: "suggestion info"

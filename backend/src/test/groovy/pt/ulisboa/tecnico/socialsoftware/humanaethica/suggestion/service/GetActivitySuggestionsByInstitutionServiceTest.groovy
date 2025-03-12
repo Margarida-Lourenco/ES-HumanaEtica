@@ -19,8 +19,6 @@ import spock.lang.Unroll
 import org.springframework.security.core.context.SecurityContextHolder;
 
 
-
-
 @DataJpaTest
 class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
     def institution
@@ -36,8 +34,6 @@ class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
         volunteer = userRepository.findById(volunteer.id).orElse(null)
         assert volunteer instanceof Volunteer
 
-        //def volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
-        
         def suggestionDto_1 = createActivitySuggestionDto(1, SUGGESTION_NAME_1, SUGGESTION_REGION_1, 1, SUGGESTION_DESCRIPTION_1,
             NOW, IN_NINE_DAYS,IN_TEN_DAYS,IN_EIGHT_DAYS)
 
@@ -57,14 +53,6 @@ class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
         def volunteerOne = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
         def volunteerTwo = createVolunteer(USER_2_NAME, USER_2_USERNAME, USER_2_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
        
-        /*member = authUserService.loginDemoMemberAuth().getUser()  
-        member = userRepository.findById(member.id).orElse(null)
-        assert member instanceof Member
-
-        member.setInstitution(institution)
-        userRepository.save(member)*/
-
-
         def suggestionDto_1 = createActivitySuggestionDto(1, SUGGESTION_NAME_1, SUGGESTION_REGION_1, 1, SUGGESTION_DESCRIPTION_1,
             NOW, IN_NINE_DAYS,IN_TEN_DAYS,IN_EIGHT_DAYS)
 
@@ -91,14 +79,6 @@ class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
         given:
         def volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
         
-        /*member = authUserService.loginDemoMemberAuth().getUser()  
-        member = userRepository.findById(member.id).orElse(null)
-        assert member instanceof Member
-        member.setInstitution(institution)
-        userRepository.save(member)*/
-
-
-
         def suggestionDto_1 = createActivitySuggestionDto(1, SUGGESTION_NAME_1, SUGGESTION_REGION_1, 1, SUGGESTION_DESCRIPTION_1,
             NOW, IN_NINE_DAYS,IN_TEN_DAYS,IN_EIGHT_DAYS)
 

@@ -22,7 +22,6 @@ class CreateActivitySuggestionServiceTest extends SpockTest {
     def volunteer
     def institution
 
-
     def setup() {
         deleteAll()
 
@@ -77,8 +76,6 @@ class CreateActivitySuggestionServiceTest extends SpockTest {
 
     @Unroll
     def "invalid arguments: volunteerId=#volunteerId | institutionId=#institutionId"() {
-        //def initialSize = activitySuggestionRepository.findAll().size()
-
         given:
         def suggestionDto = new ActivitySuggestionDto()
 
@@ -99,7 +96,6 @@ class CreateActivitySuggestionServiceTest extends SpockTest {
         NO_EXIST      | EXIST         |   EXIST     || ErrorMessage.USER_NOT_FOUND
         EXIST         | null          |   EXIST     || ErrorMessage.INSTITUTION_NOT_FOUND
         EXIST         | NO_EXIST      |   EXIST     || ErrorMessage.INSTITUTION_NOT_FOUND
-       // EXIST         | EXIST         |   NO_EXIST  || ErrorMessage.INSTITUTION_NOT_FOUND
         
     }
 
