@@ -72,7 +72,7 @@ class InstitutionProfileTest extends Specification {
         
         then:
         def exception = thrown(HEException)
-        exception.message == "Short description must be at least 10 characters"HORT.label, 10)
+        exception.message == "Short description must be at least 10 characters"
     }
     
     @Unroll
