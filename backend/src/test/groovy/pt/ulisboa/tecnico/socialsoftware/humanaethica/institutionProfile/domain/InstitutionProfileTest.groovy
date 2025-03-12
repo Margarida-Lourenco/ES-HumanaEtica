@@ -43,6 +43,9 @@ class InstitutionProfileTest extends Specification {
     }
     
     def "create valid institution profile"() {
+        given:
+        institution.getAssessments() >> []
+        
         when:
         def profile = new InstitutionProfile(institution, validDto)
         
@@ -62,7 +65,7 @@ class InstitutionProfileTest extends Specification {
         
         then:
         def exception = thrown(HEException)
-        exception.message == ErrorMessage.INSTITUTION_NULL.label_FOUND.label
+        exception.message == ErrorMessage.INSTITUTION_NULL.label
     }
     
     def "create institution profile with short description"() {
@@ -74,7 +77,7 @@ class InstitutionProfileTest extends Specification {
         
         then:
         def exception = thrown(HEException)
-        exception.message == "Short description must be at least 10 characters"
+        exception.message == "Short description is too short. Minimum length is 10 characters"
     }
     
     
@@ -88,57 +91,33 @@ class InstitutionProfileTest extends Specification {
         
         then:
         def exception = thrown(HEException)
-        exception.message.startsWith("Selected assessments must be at least 50.0% of total assessments")
+        exception.message == "Insufficient selected assessments. Minimum percentage is 50.0%"
     }
 
     def "create institution profile with insufficient recent selected assessments"() {
         given:
-        // Create mock assessments with different dates
-        def assessmentMock1 = Mock(Assessment)
-        def assessmentMock2 = Mock(Assessment)
-        def assessmentMock3 = Mock(Assessment)
-        def assessmentMock4 = Mock(Assessment)
-        
-        // Set up dates for assessments - newest to oldest
         def now = LocalDateTime.now()
-        assessmentMock1.getReviewDate() >> now
-        assessmentMock2.getReviewDate() >> now.minusDays(1)
-        assessmentMock3.getReviewDate() >> now.minusDays(2)
-        assessmentMock4.getReviewDate() >> now.minusDays(3)
-        
-        // Create a list of all assessments
-        def allAssessments = [assessmentMock1, assessmentMock2, assessmentMock3, assessmentMock4]
-        
-        // Mock the institution to return all assessments
-        institution.getAllAssessments() >> allAssessments
-        
-        // Create selected assessments - missing the most recent ones
-        def selectedAssessments = [assessmentMock3, assessmentMock4]
-        
-        // Create DTOs for the selected assessments
-        validDto.selectedAssessments = [3, 4].collect { new AssessmentDto() }
+        def mock1 = Mock(Assessment)
+        mock1.getReviewDate() >> now
+        def mock2 = Mock(Assessment)
+        mock2.getReviewDate() >> now.minusDays(1)
+        def mock3 = Mock(Assessment)
+        mock3.getReviewDate() >> now.minusDays(2)
+        def mock4 = Mock(Assessment)
+        mock4.getReviewDate() >> now.minusDays(3)
+
+        institution.getAssessments() >> [mock1, mock2, mock3, mock4]
+
         validDto.numAssessments = 4
-        
-        // Mock the conversion from DTO to Assessment
-        // We need to override the map behavior in the constructor to return our mocked assessments
-        InstitutionProfile.metaClass.constructor = { Institution inst, InstitutionProfileDto dto ->
-            def profile = new InstitutionProfile()
-            profile.institution = inst
-            profile.shortDescription = dto.shortDescription
-            profile.numMembers = dto.numMembers
-            profile.numActivities = dto.numActivities
-            profile.numAssessments = dto.numAssessments
-            profile.numVolunteers = dto.numVolunteers
-            profile.averageRating = dto.averageRating
-            profile.selectedAssessments = selectedAssessments
-            profile.checkInvariants()
-            profile
-        }
-        
-        when:
+        validDto.selectedAssessments = [new AssessmentDto(id: 3), new AssessmentDto(id: 4)]
+
+        institution.findAssessment(3) >> mock3
+        institution.findAssessment(4) >> mock4
+
+    when:
         new InstitutionProfile(institution, validDto)
         
-        then:
+    then:
         def exception = thrown(HEException)
         exception.message == String.format(ErrorMessage.INSUFFICIENT_RECENT_ASSESSMENTS.label, "20.0")
     }
