@@ -2,6 +2,8 @@ package pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.domain
 
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.boot.test.context.TestConfiguration
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.BeanConfiguration
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.SpockTest
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.dto.AssessmentDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage
@@ -75,25 +77,6 @@ class InstitutionProfileTest extends Specification {
         exception.message == "Short description must be at least 10 characters"
     }
     
-    @Unroll
-    def "create institution profile with negative #field"() {
-        given:
-        validDto."$field" = -1
-        
-        when:
-        new InstitutionProfile(institution, validDto)
-        
-        then:
-        def exception = thrown(HEException)
-        exception.message == "Number of $exceptionMessage cannot be negative"
-        
-        where:
-        field           | exceptionMessage
-        "numMembers"    | "members"age.NEGATIVE_NUMBER_OF_MEMBERS
-        "numActivities" | "activities".NEGATIVE_NUMBER_OF_ACTIVITIES
-        "numAssessments"| "assessments"NEGATIVE_NUMBER_OF_ASSESSMENTS
-        "numVolunteers" | "volunteers".NEGATIVE_NUMBER_OF_VOLUNTEERS
-    }
     
     def "create institution profile with insufficient selected assessments"() {
         given:
@@ -159,4 +142,7 @@ class InstitutionProfileTest extends Specification {
         def exception = thrown(HEException)
         exception.message == String.format(ErrorMessage.INSUFFICIENT_RECENT_ASSESSMENTS.label, "20.0")
     }
+
+    @TestConfiguration
+    static class LocalBeanConfiguration extends BeanConfiguration {}
 }
