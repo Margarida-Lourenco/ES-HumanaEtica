@@ -113,49 +113,50 @@ class CreateActivitySuggestionWebServiceIT extends SpockTest {
         deleteAll()
     }
 
-    /*
-    def 'member cannot create assessment'() {
+    
+    def 'member cannot create activity suggestion'() {
         given:
         demoMemberLogin()
 
         when:
         def response = webClient.post()
-                .uri('/institutions/' + institution.id + '/assessments')
+                .uri('/institutions/' + institution.id + '/suggestions')
                 .headers(httpHeaders -> httpHeaders.putAll(headers))
                 .bodyValue(suggestionDto)
                 .retrieve()
-                .bodyToMono(AssessmentDto.class)
+                .bodyToMono(ActivitySuggestionDto.class)
                 .block()
 
         then:
         def error = thrown(WebClientResponseException)
         error.statusCode == HttpStatus.FORBIDDEN
-        enrollmentRepository.count() == 0
+        activitySuggestionRepository.count() == 1
 
         cleanup:
         deleteAll()
     }
+    
 
-    def 'admin cannot create assessment'() {
+    def 'admin cannot create activity suggestion'() {
         given:
         demoAdminLogin()
 
         when:
         def response = webClient.post()
-                .uri('/institutions/' + institution.id + '/assessments')
+                .uri('/institutions/' + institution.id + '/suggestions')
                 .headers(httpHeaders -> httpHeaders.putAll(headers))
-                .bodyValue(assessmentDto)
+                .bodyValue(suggestionDto)
                 .retrieve()
-                .bodyToMono(AssessmentDto.class)
+                .bodyToMono(ActivitySuggestionDto.class)
                 .block()
 
         then:
         def error = thrown(WebClientResponseException)
         error.statusCode == HttpStatus.FORBIDDEN
-        enrollmentRepository.count() == 0
-
+        activitySuggestionRepository.count() == 1
+        
         cleanup:
         deleteAll()
-    }*/
+    }
 
 }
