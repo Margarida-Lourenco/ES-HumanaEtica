@@ -82,6 +82,9 @@ class GetActivitySuggestionsWebServiceIT extends SpockTest {
     }
 
     def 'institution does not exist'() {
+        given: "member login"
+        demoMemberLogin()
+        
         when:
         def response = webClient.get()
                 .uri('/institutions/' + '222' + '/suggestions')
