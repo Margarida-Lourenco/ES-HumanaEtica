@@ -131,21 +131,4 @@ public class ActivitySuggestionDto {
         this.participantsNumberLimit = participantsNumberLimit;
     }
 
-    @Override
-    public String toString() {
-        return "ActivityDto{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", region='" + region + '\'' +
-                ", participantsNumberLimit=" + participantsNumberLimit +
-                ", description='" + description + '\'' +
-                ", startingDate='" + startingDate + '\'' +
-                ", endingDate='" + endingDate + '\'' +
-                ", applicationDeadline='" + applicationDeadline + '\'' +
-                ", state='" + state + '\'' +
-                ", creationDate='" + creationDate + '\'' +
-                ", institution=" + institution +
-                ", volunteer=" + volunteer +
-                '}';
-    }
 }
