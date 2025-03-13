@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Comparator;
 import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Entity
 public class InstitutionProfile {
@@ -34,7 +35,6 @@ public class InstitutionProfile {
     @OneToMany
     private List<Assessment> selectedAssessments = new ArrayList<>();
     
-    // Required by JPA
     protected InstitutionProfile() {
     }
     
@@ -46,14 +46,25 @@ public class InstitutionProfile {
         setNumAssessments(institutionProfileDto.getNumAssessments());
         setNumVolunteers(institutionProfileDto.getNumVolunteers());
         setAverageRating(institutionProfileDto.getAverageRating());
-        setSelectedAssessments(institutionProfileDto.getSelectedAssessments() != null ? 
-                               institutionProfileDto.getSelectedAssessments().stream()
-                                   .<Assessment>map(assessmentDto -> {
-                                       // TODO: you would convert dto to Assessment entity
-                                       return null; 
-                                   })
-                                   .collect(Collectors.toList()) : 
-                               new ArrayList<>());
+        
+        if (institution != null) {
+            List<Assessment> assessmentList = Optional.ofNullable(institutionProfileDto.getSelectedAssessments())
+                .map(assessmentDtos -> assessmentDtos.stream()
+                    .filter(dto -> dto != null && dto.getId() != null)
+                    .map(dto -> {
+                        return institution.getAssessments().stream()
+                            .filter(assessment -> assessment != null && 
+                                    assessment.getId() != null && 
+                                    assessment.getId().equals(dto.getId()))
+                            .findFirst()
+                            .orElse(null);
+                    })
+                    .filter(assessment -> assessment != null)
+                    .collect(Collectors.toList()))
+                .orElse(new ArrayList<>());
+            
+            setSelectedAssessments(assessmentList);
+        }
         
         checkInvariants();
     }
@@ -83,25 +94,30 @@ public class InstitutionProfile {
             throw new HEException(ErrorMessage.NEGATIVE_NUMBER_OF_VOLUNTEERS);
         }
         
-        if (selectedAssessments != null && numAssessments > 0 && 
+        // Only check assessment percentage if we have assessments
+        if (numAssessments > 0 && selectedAssessments != null && 
             (double) selectedAssessments.size() / numAssessments < MIN_SELECTED_ASSESSMENTS_PERCENTAGE) {
             throw new HEException(ErrorMessage.INSUFFICIENT_SELECTED_ASSESSMENTS, 
-                                  Double.toString(MIN_SELECTED_ASSESSMENTS_PERCENTAGE * 100));
+                                Double.toString(MIN_SELECTED_ASSESSMENTS_PERCENTAGE * 100));
         }
 
-        // Calculate how many recent assessments must be included in selection
-        int requiredRecentCount = (int) Math.ceil(selectedAssessments.size() * MIN_RECENT_ASSESSMENTS_PERCENTAGE);
-
-        List<Assessment> assessments = institution.getAssessments();
-        List<Assessment> mostRecent = assessments.stream()
-                .sorted(Comparator.comparing(Assessment::getReviewDate).reversed())
-                .limit(requiredRecentCount)
-                .collect(Collectors.toList());
-        
-        if (selectedAssessments != null && !selectedAssessments.isEmpty() && 
-            !selectedAssessments.containsAll(mostRecent)) {
-            throw new HEException(ErrorMessage.INSUFFICIENT_RECENT_ASSESSMENTS, 
-                                  Double.toString(MIN_RECENT_ASSESSMENTS_PERCENTAGE * 100));
+        // Only check recent assessments if we have selected assessments
+        if (selectedAssessments != null && !selectedAssessments.isEmpty()) {
+            int requiredRecentCount = (int) Math.ceil(selectedAssessments.size() * MIN_RECENT_ASSESSMENTS_PERCENTAGE);
+            if (requiredRecentCount > 0) {
+                List<Assessment> assessments = institution.getAssessments();
+                if (assessments != null && !assessments.isEmpty()) {
+                    List<Assessment> mostRecent = assessments.stream()
+                            .sorted(Comparator.comparing(Assessment::getReviewDate).reversed())
+                            .limit(requiredRecentCount)
+                            .collect(Collectors.toList());
+                    
+                    if (!selectedAssessments.containsAll(mostRecent)) {
+                        throw new HEException(ErrorMessage.INSUFFICIENT_RECENT_ASSESSMENTS, 
+                                          Double.toString(MIN_RECENT_ASSESSMENTS_PERCENTAGE * 100));
+                    }
+                }
+            }
         }
     }
     
