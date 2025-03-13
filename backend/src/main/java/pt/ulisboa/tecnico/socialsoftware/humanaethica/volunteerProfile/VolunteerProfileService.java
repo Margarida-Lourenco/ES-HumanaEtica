@@ -37,7 +37,7 @@ public class VolunteerProfileService {
         Volunteer volunteer = (Volunteer) userRepository.findById(userId)
             .orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
 
-        VolunteerProfile volunteerProfile = new VolunteerProfile(volunteerProfileDto, volunteer);
+        VolunteerProfile volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto);
         volunteerProfileRepository.save(volunteerProfile);
 
         return new VolunteerProfileDto(volunteerProfile);

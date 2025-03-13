@@ -40,6 +40,14 @@ public class Volunteer extends User {
         super(name, Role.VOLUNTEER, state);
     }
 
+    public VolunteerProfile getVolunteerProfile() {
+        return volunteerProfile;
+    }
+
+    public void addVolunteerProfile(VolunteerProfile volunteerProfile) {
+        this.volunteerProfile = volunteerProfile;
+    }
+
     public List<Enrollment> getEnrollments() {
         return enrollments;
     }

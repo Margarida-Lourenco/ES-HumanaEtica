@@ -230,6 +230,11 @@ class SpockTest extends Specification {
 
     // volunteer profile
     public static final String VOLUNTEER_PROFILE_SHORT_BIO_1 = "short personal bio"
+    public static final int VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_1 = 1
+    public static final int VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_1 = 2
+    public static final int VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_1 = 1
+    public static final double VOLUNTEER_PROFILE_AVERAGE_RATING_1 = 4.5
+    public static
     
 
     @Autowired

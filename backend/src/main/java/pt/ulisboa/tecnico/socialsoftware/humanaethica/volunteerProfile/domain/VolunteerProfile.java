@@ -2,7 +2,7 @@ package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain;
 
 import jakarta.persistence.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.VolunteerProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
@@ -10,9 +10,10 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
-@Table(name = "volunteerProfiles")
+@Table(name = "volunteer_profile")
 public class VolunteerProfile {
 
     @Id
@@ -27,29 +28,29 @@ public class VolunteerProfile {
     @OneToOne
     private Volunteer volunteer;
 
-    @Transient
-    private ActivityRepository activityRepository;
-
     @OneToMany(mappedBy = "volunteerProfile")
-    private List<Participation> participations = new ArrayList<>();
+    private final List<Participation> participations = new ArrayList<>();
 
     public VolunteerProfile() {
     }
 
-    public VolunteerProfile(VolunteerProfileDto volunteerProfileDto, Volunteer volunteer) {
-      setShortBio(volunteerProfileDto.getShortBio());
-      setNumTotalEnrollments(volunteerProfileDto.getNumTotalEnrollments());
-      setNumTotalParticipations(volunteerProfileDto.getNumTotalParticipations());
-      setNumTotalAssessments(volunteerProfileDto.getNumTotalAssessments());
-      setAverageRating(volunteerProfileDto.getAverageRating()); 
+    public VolunteerProfile(Volunteer volunteer, VolunteerProfileDto volunteerProfileDto) {
+        setVolunteer(volunteer);
+        setShortBio(volunteerProfileDto.getShortBio());
+        setNumTotalEnrollments(volunteerProfileDto.getNumTotalEnrollments());
+        setNumTotalParticipations(volunteerProfileDto.getNumTotalParticipations());
+        setNumTotalAssessments(volunteerProfileDto.getNumTotalAssessments());
+        setAverageRating(volunteerProfileDto.getAverageRating());
 
-      this.participations = volunteerProfileDto.getParticipations().stream()
-        .map(participationDto -> new Participation(
-          activityRepository.findById(participationDto.getActivityId())
-            .orElseThrow(() -> new HEException(ErrorMessage.ACTIVITY_NOT_FOUND, participationDto.getActivityId())),volunteer, participationDto))
-        .toList();
-
-      verifyInvariants();
+        if (volunteerProfileDto.getParticipations() != null && !volunteerProfileDto.getParticipations().isEmpty()) {
+            for (Participation participation : volunteer.getParticipations()) {
+                for (ParticipationDto temp : volunteerProfileDto.getParticipations())
+                    if (temp.getId().equals(participation.getId())) {
+                        this.participations.add(participation);
+                    }
+            }
+        }
+        verifyInvariants();
     }
 
     public Integer getId() {
