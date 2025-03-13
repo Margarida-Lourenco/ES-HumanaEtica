@@ -44,7 +44,13 @@ class InstitutionProfileTest extends Specification {
     
     def "create valid institution profile"() {
         given:
-        institution.getAssessments() >> []
+        def mockAssessment = Mock(Assessment)
+        mockAssessment.getId() >> 1
+
+        def assessmentDto = new AssessmentDto(id: 1)
+        validDto.selectedAssessments = [assessmentDto] 
+        
+        institution.getAssessments() >> [mockAssessment]
         
         when:
         def profile = new InstitutionProfile(institution, validDto)
@@ -99,25 +105,26 @@ class InstitutionProfileTest extends Specification {
         def now = LocalDateTime.now()
         def mock1 = Mock(Assessment)
         mock1.getReviewDate() >> now
+        mock1.getId() >> 1
         def mock2 = Mock(Assessment)
         mock2.getReviewDate() >> now.minusDays(1)
+        mock2.getId() >> 2
         def mock3 = Mock(Assessment)
         mock3.getReviewDate() >> now.minusDays(2)
+        mock3.getId() >> 3
         def mock4 = Mock(Assessment)
         mock4.getReviewDate() >> now.minusDays(3)
+        mock4.getId() >> 4
 
         institution.getAssessments() >> [mock1, mock2, mock3, mock4]
 
         validDto.numAssessments = 4
         validDto.selectedAssessments = [new AssessmentDto(id: 3), new AssessmentDto(id: 4)]
 
-        institution.findAssessment(3) >> mock3
-        institution.findAssessment(4) >> mock4
-
-    when:
+        when:
         new InstitutionProfile(institution, validDto)
         
-    then:
+        then:
         def exception = thrown(HEException)
         exception.message == String.format(ErrorMessage.INSUFFICIENT_RECENT_ASSESSMENTS.label, "20.0")
     }
