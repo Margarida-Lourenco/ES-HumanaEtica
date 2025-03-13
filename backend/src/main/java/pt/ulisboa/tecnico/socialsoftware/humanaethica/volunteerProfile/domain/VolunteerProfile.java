@@ -2,17 +2,17 @@ package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain;
 
 import jakarta.persistence.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.VolunteerProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "volunteerProfiles")
+@Table(name = "volunteer_profile")
 public class VolunteerProfile {
 
     @Id
@@ -27,8 +27,8 @@ public class VolunteerProfile {
     @OneToOne
     private Volunteer volunteer;
 
-    @Transient
-    private ActivityRepository activityRepository;
+    //@Transient
+    //private ActivityRepository activityRepository;
 
     @OneToMany(mappedBy = "volunteerProfile")
     private List<Participation> participations = new ArrayList<>();
@@ -36,18 +36,22 @@ public class VolunteerProfile {
     public VolunteerProfile() {
     }
 
-    public VolunteerProfile(VolunteerProfileDto volunteerProfileDto, Volunteer volunteer) {
+    public VolunteerProfile(Volunteer volunteer, VolunteerProfileDto volunteerProfileDto) {
       setShortBio(volunteerProfileDto.getShortBio());
       setNumTotalEnrollments(volunteerProfileDto.getNumTotalEnrollments());
       setNumTotalParticipations(volunteerProfileDto.getNumTotalParticipations());
       setNumTotalAssessments(volunteerProfileDto.getNumTotalAssessments());
-      setAverageRating(volunteerProfileDto.getAverageRating()); 
+      setAverageRating(volunteerProfileDto.getAverageRating());
+      setVolunteer(volunteer);
 
-      this.participations = volunteerProfileDto.getParticipations().stream()
-        .map(participationDto -> new Participation(
-          activityRepository.findById(participationDto.getActivityId())
-            .orElseThrow(() -> new HEException(ErrorMessage.ACTIVITY_NOT_FOUND, participationDto.getActivityId())),volunteer, participationDto))
-        .toList();
+        if (volunteerProfileDto.getParticipations() != null && !volunteerProfileDto.getParticipations().isEmpty()) {
+            for (Participation participation : volunteer.getParticipations()) {
+                for (ParticipationDto temp : volunteerProfileDto.getParticipations())
+                    if (temp.getId().equals(participation.getId())) {
+                        this.participations.add(participation);
+                    }
+            }
+        }
 
       verifyInvariants();
     }
@@ -102,6 +106,7 @@ public class VolunteerProfile {
 
     public void setVolunteer(Volunteer volunteer) {
       this.volunteer = volunteer;
+      volunteer.addVolunteerProfile(this);
     }
 
     public List<Participation> getParticipations() {
@@ -123,37 +128,37 @@ public class VolunteerProfile {
 
     private void shortBioIsRequired() {
       if (this.shortBio == null || this.shortBio.trim().isEmpty()) {
-        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_INVALID, this.shortBio);
+        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_INVALID);
       }
     }
 
     private void numTotalEnrollmentsIsRequired() {
       if (this.numTotalEnrollments == null) {
-        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_INVALID, this.numTotalEnrollments);
+        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_INVALID);
       }
     }
 
     private void numTotalParticipationsIsRequired() {
       if (this.numTotalParticipations == null) {
-        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_INVALID, this.numTotalParticipations);
+        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_INVALID);
       }
     }
 
     private void numTotalAssessmentsIsRequired() {
       if (this.numTotalAssessments == null) {
-        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_INVALID, this.numTotalAssessments);
+        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_INVALID);
       }
     }
 
      private void averageRatingIsRequired() {
       if (this.averageRating == null) {
-        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_AVERAGE_RATING_INVALID/*, Math.round(this.averageRating)*/);
+        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_AVERAGE_RATING_INVALID);
       }
     } 
 
     private void shortBioLengthIsValid() {
       if (this.shortBio != null && this.shortBio.length() < 10) {
-        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID, this.shortBio);
+        throw new HEException(ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID);
       }
     }
 

@@ -9,6 +9,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain.Vo
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.repository.VolunteerProfileRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.VolunteerProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 
@@ -22,11 +23,14 @@ public class VolunteerProfileService {
   @Autowired
   UserRepository userRepository;
 
-  @Transactional(isolation = Isolation.READ_COMMITTED)
-  public VolunteerProfileDto getVolunteerProfile(Integer userId) {
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public VolunteerProfileDto getVolunteerProfile(Integer userId) {
+
         if (userId == null) throw new HEException(USER_NOT_FOUND);
 
+        Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
         VolunteerProfile volunteerProfile = volunteerProfileRepository.getVolunteerProfileByVolunteerId(userId);
+
         if (volunteerProfile == null) throw new HEException(VOLUNTEER_PROFILE_NOT_FOUND, userId);
 
         return new VolunteerProfileDto(volunteerProfile);
@@ -34,10 +38,10 @@ public class VolunteerProfileService {
 
     public VolunteerProfileDto createVolunteerProfile(Integer userId, VolunteerProfileDto volunteerProfileDto){
         if (userId == null) throw new HEException(USER_NOT_FOUND);
-        Volunteer volunteer = (Volunteer) userRepository.findById(userId)
-            .orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
 
-        VolunteerProfile volunteerProfile = new VolunteerProfile(volunteerProfileDto, volunteer);
+        Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
+
+        VolunteerProfile volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto);
         volunteerProfileRepository.save(volunteerProfile);
 
         return new VolunteerProfileDto(volunteerProfile);

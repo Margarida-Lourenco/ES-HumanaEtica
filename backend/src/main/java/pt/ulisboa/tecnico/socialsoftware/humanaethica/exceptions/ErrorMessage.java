@@ -68,11 +68,12 @@ public enum ErrorMessage {
     REPORT_NOT_FOUND("Report not found with id %d"),
 
     // Volunteer Profile
-    VOLUNTEER_PROFILE_NOT_FOUND("Volunteer profile not found with id %d"),
+    VOLUNTEER_PROFILE_NOT_FOUND("Volunteer profile not found"),
+    USER_NOT_VOLUNTEER("User is not a volunteer"),
     VOLUNTEER_PROFILE_SHORT_BIO_INVALID("Short bio: %s, is not valid"),
-    VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_INVALID("Num total enrollments: %d, is not valid"),
-    VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_INVALID("Num total participations: %d, is not valid"),
-    VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_INVALID("Num total assessments: %d, is not valid"),
+    VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_INVALID("Num total enrollments is not valid"),
+    VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_INVALID("Num total participations is not valid"),
+    VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_INVALID("Num total assessments is not valid"),
     VOLUNTEER_PROFILE_AVERAGE_RATING_INVALID("Average rating is not valid"),
     VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID("Short bio: %s, is not valid, it should have at least 10 characters"),
     VOLUNTEER_PROFILE_SELECTED_PARTICIPATION_NOT_EVALUATED("Selected participation not evaluated"),

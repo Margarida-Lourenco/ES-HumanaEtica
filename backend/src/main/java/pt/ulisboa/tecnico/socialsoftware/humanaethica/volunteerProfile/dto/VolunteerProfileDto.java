@@ -2,8 +2,10 @@ package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto;
 
 import java.util.List;
 
+import jakarta.persistence.OneToOne;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain.VolunteerProfile;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto.UserDto;
 
 public class VolunteerProfileDto {
   private Integer id;
@@ -13,6 +15,9 @@ public class VolunteerProfileDto {
   private Integer numTotalAssessments;
   private Double averageRating;
   private List<ParticipationDto> participations;
+
+  @OneToOne
+  private UserDto volunteer;
 
   public VolunteerProfileDto() {
   }
@@ -28,6 +33,14 @@ public class VolunteerProfileDto {
     this.participations = volunteerProfile.getParticipations().stream()
       .map(participation -> new ParticipationDto(participation, volunteerProfile.getVolunteer().getRole()))
       .toList();
+  }
+
+  public UserDto getVolunteer(){
+    return volunteer;
+  }
+
+  public void setVolunteer(UserDto volunteer){
+    this.volunteer = volunteer;
   }
 
   public Integer getId() {
