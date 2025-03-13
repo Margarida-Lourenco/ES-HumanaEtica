@@ -69,6 +69,7 @@ public enum ErrorMessage {
 
     // Institution Profile
     INSTITUTION_NULL("Institution cannot be null"),
+    INSTITUTION_PROFILE_NOT_FOUND("Institution profile not found"),
     SHORT_DESCRIPTION_TOO_SHORT("Short description is too short. Minimum length is %s characters"),
     NEGATIVE_NUMBER_OF_MEMBERS("Number of members cannot be negative"),
     NEGATIVE_NUMBER_OF_ACTIVITIES("Number of activities cannot be negative"),
