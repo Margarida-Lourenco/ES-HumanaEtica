@@ -62,7 +62,6 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
         when:
         def volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto)
 
-
         then:
         volunteerProfile.getShortBio() == "short personal bio"
         volunteerProfile.getNumTotalEnrollments() == 1
@@ -71,7 +70,6 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
         volunteerProfile.getAverageRating() == 4.5
         volunteerProfile.getVolunteer() == volunteer
         volunteerProfile.getParticipations().size() == 2
-
 
     }
 
