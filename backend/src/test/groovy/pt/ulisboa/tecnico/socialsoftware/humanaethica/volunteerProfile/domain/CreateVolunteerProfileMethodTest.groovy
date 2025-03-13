@@ -16,11 +16,11 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
 
     def setup() {
         given:
-        volunteerProfileDto.shortBio = VOLUNTEER_PROFILE_SHORT_BIO_1
-        volunteerProfileDto.numTotalEnrollments = VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_1
-        volunteerProfileDto.numTotalParticipations = VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_1
-        volunteerProfileDto.numTotalAssessments = VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_1
-        volunteerProfileDto.averageRating = VOLUNTEER_PROFILE_AVERAGE_RATING_1
+        volunteerProfileDto.shortBio = "short personal bio"
+        volunteerProfileDto.numTotalEnrollments = 1
+        volunteerProfileDto.numTotalParticipations = 2
+        volunteerProfileDto.numTotalAssessments = 1
+        volunteerProfileDto.averageRating = 4.5
 
         // Participations for a volunteer
         def participation1 = Mock(Participation) {
@@ -63,11 +63,11 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
         def volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto)
 
         then:
-        volunteerProfile.getShortBio() == VOLUNTEER_PROFILE_SHORT_BIO_1
-        volunteerProfile.getNumTotalEnrollments() == VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_1
-        volunteerProfile.getNumTotalParticipations() == VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_1
-        volunteerProfile.getNumTotalAssessments() == VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_1
-        volunteerProfile.getAverageRating() == VOLUNTEER_PROFILE_AVERAGE_RATING_1
+        volunteerProfile.getShortBio() == "short personal bio"
+        volunteerProfile.getNumTotalEnrollments() == 1
+        volunteerProfile.getNumTotalParticipations() == 2
+        volunteerProfile.getNumTotalAssessments() == 1
+        volunteerProfile.getAverageRating() == 4.5
         volunteerProfile.getVolunteer() == volunteer
         volunteerProfile.getParticipations().size() == 2
 
