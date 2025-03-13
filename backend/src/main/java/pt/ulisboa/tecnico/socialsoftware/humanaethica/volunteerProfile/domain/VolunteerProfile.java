@@ -27,9 +27,6 @@ public class VolunteerProfile {
     @OneToOne
     private Volunteer volunteer;
 
-    //@Transient
-    //private ActivityRepository activityRepository;
-
     @OneToMany(mappedBy = "volunteerProfile")
     private List<Participation> participations = new ArrayList<>();
 

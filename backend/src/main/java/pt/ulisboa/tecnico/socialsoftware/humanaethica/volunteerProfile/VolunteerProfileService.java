@@ -9,7 +9,6 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain.Vo
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.repository.VolunteerProfileRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.VolunteerProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 
@@ -25,13 +24,13 @@ public class VolunteerProfileService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public VolunteerProfileDto getVolunteerProfile(Integer userId) {
-
+        // verify if user exists
         if (userId == null) throw new HEException(USER_NOT_FOUND);
 
-        Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND, userId));
+        Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND));
         VolunteerProfile volunteerProfile = volunteerProfileRepository.getVolunteerProfileByVolunteerId(userId);
 
-        if (volunteerProfile == null) throw new HEException(VOLUNTEER_PROFILE_NOT_FOUND, userId);
+        if (volunteerProfile == null) throw new HEException(VOLUNTEER_PROFILE_NOT_FOUND);
 
         return new VolunteerProfileDto(volunteerProfile);
     }

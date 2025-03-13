@@ -43,6 +43,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.repository.ThemeRepo
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.ThemeService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.Mailer
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.VolunteerProfileService
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.repository.VolunteerProfileRepository
 import spock.lang.Specification
 
 import java.time.LocalDateTime
@@ -326,6 +328,12 @@ class SpockTest extends Specification {
         reportRepository.save(report)
         return report
     }
+
+    @Autowired
+    VolunteerProfileService volunteerProfileService
+
+    @Autowired
+    VolunteerProfileRepository volunteerProfileRepository
 
     // clean database
 

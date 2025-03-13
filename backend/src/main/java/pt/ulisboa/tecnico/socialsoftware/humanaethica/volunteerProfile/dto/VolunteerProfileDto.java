@@ -29,6 +29,7 @@ public class VolunteerProfileDto {
     setNumTotalParticipations(volunteerProfile.getNumTotalParticipations());
     setNumTotalAssessments(volunteerProfile.getNumTotalAssessments());
     setAverageRating(volunteerProfile.getAverageRating());
+    setVolunteer(new UserDto(volunteerProfile.getVolunteer()));
 
     this.participations = volunteerProfile.getParticipations().stream()
       .map(participation -> new ParticipationDto(participation, volunteerProfile.getVolunteer().getRole()))

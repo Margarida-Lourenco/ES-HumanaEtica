@@ -23,6 +23,7 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.ThemeService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.UserService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.ThemeService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.Mailer
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.VolunteerProfileService
 
 @TestConfiguration
 @PropertySource("classpath:application-test.properties")
@@ -55,6 +56,11 @@ class BeanConfiguration {
     @Bean
     UserService userService() {
         return new UserService()
+    }
+
+    @Bean
+    VolunteerProfileService volunteerProfileService() {
+        return new VolunteerProfileService()
     }
 
     @Bean
