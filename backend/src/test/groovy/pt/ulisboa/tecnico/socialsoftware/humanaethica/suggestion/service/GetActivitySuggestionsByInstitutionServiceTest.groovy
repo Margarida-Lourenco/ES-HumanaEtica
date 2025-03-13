@@ -21,6 +21,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 @DataJpaTest
 class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
+    public static final String EXIST = 'exist'
+    public static final String NO_EXIST = 'noExist'
     def institution
     def otherInstitution
     def volunteer
@@ -100,6 +102,36 @@ class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
         deleteAll()
     }
 
+    @Unroll
+    def "invalid arguments: volunteerId=#volunteerId | institutionId=#institutionId"() {
+        given:
+        def suggestionDto = new ActivitySuggestionDto()
+
+        def initialSize = activitySuggestionRepository.findAll().size()
+
+        when:
+        activitySuggestionService.createActivitySuggestion(getVolunteerId(volunteerId), getInstitutionId(institutionId), getActivitySuggestionDto(value,suggestionDto))
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == errorMessage
+        and:
+        activitySuggestionRepository.findAll().size() == initialSize
+
+        where:
+        volunteerId   | institutionId |   value     || errorMessage
+        null          | EXIST         |   EXIST     || ErrorMessage.USER_NOT_FOUND
+        NO_EXIST      | EXIST         |   EXIST     || ErrorMessage.USER_NOT_FOUND
+        EXIST         | null          |   EXIST     || ErrorMessage.INSTITUTION_NOT_FOUND
+        EXIST         | NO_EXIST      |   EXIST     || ErrorMessage.INSTITUTION_NOT_FOUND
+        
+    }
+
+    def cleanup() {
+        deleteAll()
+    }
+
+
     def "institution does not exist or is null: institutionId=#institutionId"() {
         when:
         activitySuggestionService.getActivitySuggestionsByInstitution(institutionId)
@@ -110,6 +142,31 @@ class GetActivitySuggestionsByInstitutionServiceTest extends SpockTest {
 
         where:
         institutionId << [null, 222]
+    }
+
+    def getVolunteerId(volunteerId) {
+        if (volunteerId == EXIST)
+            return volunteer.id
+        else if (volunteerId == NO_EXIST)
+            return 222
+        else
+            return null
+    }
+
+    def getInstitutionId(institutionId) {
+        if (institutionId == "EXIST")
+            return institution.id
+        else if (institutionId == "NO_EXIST")
+            return 222  
+        else
+            return null
+    }
+
+    def getActivitySuggestionDto(value, activitySuggestionDto) {
+        if (value == EXIST) {
+            return activitySuggestionDto
+        }
+        return null
     }
 
 
