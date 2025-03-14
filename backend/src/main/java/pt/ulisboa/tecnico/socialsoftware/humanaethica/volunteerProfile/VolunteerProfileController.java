@@ -9,19 +9,19 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.Volun
 import java.security.Principal;
 
 @RestController
-@RequestMapping("/volunteerProfiles")
+@RequestMapping("/volunteer_profile")
 
 public class VolunteerProfileController {
 
   private VolunteerProfileService volunteerProfileService;
 
-  @GetMapping()
+  @GetMapping("/{volunteerId}")
   @PreAuthorize("permitAll()") // anyone can see the volunteer profiles, no need to be authenticated
     public VolunteerProfileDto getVolunteerProfile(@PathVariable Integer volunteerId){
         return volunteerProfileService.getVolunteerProfile(volunteerId);
     }
 
-  @PostMapping()
+  @PostMapping("/{volunteerId}")
     @PreAuthorize("(hasRole('ROLE_VOLUNTEER'))")
     public VolunteerProfileDto createVolunteerProfile(Principal principal, @PathVariable Integer volunteerId, @Valid @RequestBody VolunteerProfileDto volunteerProfileDto){
         int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();
