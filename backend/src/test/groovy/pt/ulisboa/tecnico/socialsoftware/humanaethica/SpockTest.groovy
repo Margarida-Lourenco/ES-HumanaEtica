@@ -21,6 +21,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.EnrollmentServi
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollment
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.dto.EnrollmentDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.InstitutionProfileService
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.repository.InstitutionProfileRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation
@@ -320,6 +322,12 @@ class SpockTest extends Specification {
         return report
     }
 
+    @Autowired
+    InstitutionProfileService institutionProfileService
+
+    @Autowired
+    InstitutionProfileRepository institutionProfileRepository
+
     // clean database
 
     def deleteAll() {
@@ -332,6 +340,7 @@ class SpockTest extends Specification {
         authUserRepository.deleteAll()
         userRepository.deleteAll()
         institutionRepository.deleteAll()
+        institutionProfileRepository.deleteAll()
         themeRepository.deleteAll()
 
     }
