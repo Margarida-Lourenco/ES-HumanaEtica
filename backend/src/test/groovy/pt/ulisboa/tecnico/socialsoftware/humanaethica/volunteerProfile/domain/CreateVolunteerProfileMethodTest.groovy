@@ -81,7 +81,7 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
         given:
         def volunteer = Mock(Volunteer)
 
-        and: "a VolunteerProfileDto with invalid data"
+        and:
         def volunteerProfileDto = new VolunteerProfileDto()
         volunteerProfileDto.setShortBio(shortBio)
         volunteerProfileDto.setNumTotalEnrollments(numTotalEnrollments)
@@ -107,7 +107,7 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
     }
 
     @Unroll
-    def "create profile that violates description length invariant"() {
+    def "create volunteer profile that violates description length invariant"() {
         given:
         def volunteer = Mock(Volunteer)
 
@@ -130,6 +130,34 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
         shortBio      || errorMessage
         "TooShort"    || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID  // Less than 10 characters
         "123456789"   || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID  // Exactly 9 characters
+    }
+
+    @Unroll
+    def "create volunteer profile that violates selected participations invariation"() {
+        given:
+        volunteerProfileDto.numTotalParticipations = totalParticipations
+        volunteerProfileDto.numTotalAssessments = totalAssessments
+
+        def selectedParticipationDtos = selectedIds.collect { id ->
+            def participationDto = Mock(ParticipationDto)
+            participationDto.getId() >> id
+            return participationDto
+        }
+
+        volunteerProfileDto.participations = selectedParticipationDtos
+
+        when:
+        new VolunteerProfile(volunteer, volunteerProfileDto)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == ErrorMessage.VOLUNTEER_PROFILE_INVALID_SELECTED_PARTICIPATIONS
+
+        where:
+        totalParticipations | totalAssessments | selectedIds
+        6                   | 3                | [1, 2]      // min(3, 3) = 3 -> FAILS
+        4                   | 2                | [1]         // min(2, 2) = 2 -> FAILS
+        8                   | 5                | [1, 2, 3]   // min(4, 5) = 4 -> FAILS
     }
 
     @TestConfiguration
