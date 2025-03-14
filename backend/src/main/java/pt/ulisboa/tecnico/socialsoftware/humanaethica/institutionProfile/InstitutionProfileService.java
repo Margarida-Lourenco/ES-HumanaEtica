@@ -10,8 +10,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.repository.InstitutionRepository;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.domain.InstitutionProfile;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.dto.InstitutionProfileDto;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.repository.InstitutionProfileRepository;
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User;
 
 @Service
 public class InstitutionProfileService {
@@ -20,18 +20,27 @@ public class InstitutionProfileService {
     
     @Autowired
     private InstitutionRepository institutionRepository;
-    
-    public InstitutionProfileService() {
-    }
-    
-    // TODO createInstitutionProfile
 
     @Transactional(isolation = Isolation.REPEATABLE_READ)
-    public InstitutionProfile getInstitutionProfile(Integer institutionId) {
-        Institution institution = institutionRepository.findById(institutionId)
-            .orElseThrow(() -> new HEException(ErrorMessage.INSTITUTION_NOT_FOUND));
-            
-        return institutionProfileRepository.findByInstitution(institution)
-            .orElseThrow(() -> new HEException(ErrorMessage.INSTITUTION_PROFILE_NOT_FOUND));
+    public InstitutionProfileDto createInstitutionProfile(Integer institutionId, InstitutionProfileDto institutionProfileDto) {
+        if(institutionId == null) throw new HEException(ErrorMessage.INSTITUTION_NOT_FOUND);
+        Institution institution = (Institution) institutionRepository.findById(institutionId)
+                .orElseThrow(() -> new HEException(ErrorMessage.INSTITUTION_NOT_FOUND));
+
+        InstitutionProfile profile = new InstitutionProfile(institution, institutionProfileDto);
+        institutionProfileRepository.save(profile);
+
+        return new InstitutionProfileDto(profile);
+    }
+
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    public InstitutionProfileDto getInstitutionProfile(Integer institutionId) {
+        if (institutionId == null) throw new HEException(ErrorMessage.INSTITUTION_NOT_FOUND);
+
+        InstitutionProfile profile = institutionProfileRepository.getInstitutionProfileById(institutionId);
+        if (profile == null) throw new HEException(ErrorMessage.INSTITUTION_PROFILE_NOT_FOUND);
+
+        return new InstitutionProfileDto(profile);
+
     }
 }
