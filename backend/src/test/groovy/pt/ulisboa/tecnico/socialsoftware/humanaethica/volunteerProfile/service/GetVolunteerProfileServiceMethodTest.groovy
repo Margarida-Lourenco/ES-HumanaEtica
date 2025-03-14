@@ -5,14 +5,13 @@ import org.springframework.boot.test.context.TestConfiguration
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.BeanConfiguration
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.SpockTest
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.VolunteerProfileService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain.VolunteerProfile
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.VolunteerProfileDto
 
 @DataJpaTest
-class GetVolunteerProfileMethodTest extends SpockTest{
+class GetVolunteerProfileServiceMethodTest extends SpockTest{
   def volunteer
 
   def setup(){
@@ -39,8 +38,7 @@ class GetVolunteerProfileMethodTest extends SpockTest{
     def result = volunteerProfileService.getVolunteerProfile(volunteer.getId())
 
     then:
-    result != null
-    // check if the volunteer profile is the same as the one created in the setup
+    result instanceof VolunteerProfileDto
     result.getShortBio() == "short personal bio"
     result.getNumTotalEnrollments() == 0
     result.getNumTotalParticipations() == 0
