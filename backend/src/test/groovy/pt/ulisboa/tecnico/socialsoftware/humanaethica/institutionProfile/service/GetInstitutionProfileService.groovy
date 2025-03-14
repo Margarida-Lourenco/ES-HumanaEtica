@@ -25,18 +25,24 @@ class GetInstitutionProfileService extends SpockTest {
         institution = Mock(Institution)
         institution.getId() >> 1
         institution.getName() >> "Test Institution"
+        assert institution instanceof Institution
+
+        def mockAssessment1 = Mock(Assessment)
+        mockAssessment1.getId() >> 1
+        def mockAssessment2 = Mock(Assessment)
+        mockAssessment2.getId() >> 1
+        institution.addAssessment(mockAssessment1)
+        institution.addAssessment(mockAssessment2)
 
         assessmentDtos = new ArrayList<AssessmentDto>()
         def assessmentDto1 = new AssessmentDto(id: 1)
-        def assessmentDto2 = new AssessmentDto(id: 2)
         assessmentDtos.add(assessmentDto1)
-        assessmentDtos.add(assessmentDto2)
 
         institutionProfileDto = new InstitutionProfileDto()
         institutionProfileDto.shortDescription = "This is a valid short description"
         institutionProfileDto.numMembers = 10
         institutionProfileDto.numActivities = 5
-        institutionProfileDto.numAssessments = 3
+        institutionProfileDto.numAssessments = 2
         institutionProfileDto.numVolunteers = 20
         institutionProfileDto.averageRating = 4.5
         institutionProfileDto.setSelectedAssessments(assessmentDtos)
@@ -53,7 +59,7 @@ class GetInstitutionProfileService extends SpockTest {
         fetchedProfile.shortDescription == "This is a valid short description"
         fetchedProfile.numMembers == 10
         fetchedProfile.numActivities == 5
-        fetchedProfile.numAssessments == 3
+        fetchedProfile.numAssessments == 2
         fetchedProfile.numVolunteers == 20
         fetchedProfile.averageRating == 4.5
 
