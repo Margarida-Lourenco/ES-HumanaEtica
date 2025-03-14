@@ -4,10 +4,13 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.boot.test.context.TestConfiguration
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.BeanConfiguration
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.SpockTest
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.HEException
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.dto.ParticipationDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.VolunteerProfileDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer
+import spock.lang.Unroll
 
 @DataJpaTest
 class CreateVolunteerProfileMethodTest extends SpockTest {
@@ -71,6 +74,62 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
         volunteerProfile.getVolunteer() == volunteer
         volunteerProfile.getParticipations().size() == 2
 
+    }
+
+    @Unroll
+    def "create volunteer profile and violate invariants: shortBio=#shortBio | enrollments=#numTotalEnrollments | participations=#numTotalParticipations | assessments=#numTotalAssessments | rating=#averageRating"() {
+        given:
+        def volunteer = Mock(Volunteer)
+
+        and: "a VolunteerProfileDto with invalid data"
+        def volunteerProfileDto = new VolunteerProfileDto()
+        volunteerProfileDto.setShortBio(shortBio)
+        volunteerProfileDto.setNumTotalEnrollments(numTotalEnrollments)
+        volunteerProfileDto.setNumTotalParticipations(numTotalParticipations)
+        volunteerProfileDto.setNumTotalAssessments(numTotalAssessments)
+        volunteerProfileDto.setAverageRating(averageRating)
+
+        when:
+        new VolunteerProfile(volunteer, volunteerProfileDto)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == errorMessage
+
+        where:
+        shortBio         | numTotalEnrollments | numTotalParticipations | numTotalAssessments | averageRating || errorMessage
+        null             | 1                   | 2                      | 1                   | 4.5           || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_INVALID
+        " "              | 1                   | 2                      | 1                   | 4.5           || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_INVALID
+        "Valid short Bio"| null                | 2                      | 1                   | 4.5           || ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_INVALID
+        "Valid short Bio"| 1                   | null                   | 1                   | 4.5           || ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_INVALID
+        "Valid short Bio"| 1                   | 2                      | null                | 4.5           || ErrorMessage.VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_INVALID
+        "Valid short Bio"| 1                   | 2                      | 1                   | null          || ErrorMessage.VOLUNTEER_PROFILE_AVERAGE_RATING_INVALID
+    }
+
+    @Unroll
+    def "create profile that violates description length invariant"() {
+        given:
+        def volunteer = Mock(Volunteer)
+
+        and:
+        def volunteerProfileDto = new VolunteerProfileDto()
+        volunteerProfileDto.setShortBio(shortBio)
+        volunteerProfileDto.setNumTotalEnrollments(1)
+        volunteerProfileDto.setNumTotalParticipations(2)
+        volunteerProfileDto.setNumTotalAssessments(1)
+        volunteerProfileDto.setAverageRating(4.5)
+
+        when:
+        new VolunteerProfile(volunteer, volunteerProfileDto)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID
+
+        where:
+        shortBio      || errorMessage
+        "TooShort"    || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID  // Less than 10 characters
+        "123456789"   || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID  // Exactly 9 characters
     }
 
     @TestConfiguration
