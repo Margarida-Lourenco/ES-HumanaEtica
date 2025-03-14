@@ -131,6 +131,9 @@ public class InstitutionProfile {
     
     public void setInstitution(Institution institution) {
         this.institution = institution;
+        if (institution != null) {
+            institution.setProfile(this);
+        }
     }
     
     public String getShortDescription() {
