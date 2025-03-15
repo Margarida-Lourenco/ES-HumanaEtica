@@ -80,7 +80,7 @@ public enum ErrorMessage {
     VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID("Short bio: %s, is not valid, it should have at least 10 characters"),
     VOLUNTEER_PROFILE_SELECTED_PARTICIPATION_NOT_EVALUATED("Selected participation not evaluated"),
     VOLUNTEER_PROFILE_INVALID_SELECTED_PARTICIPATIONS("Selected participations are not valid"),
-    VOLUNTEER_PROFILE_DTO_INVALID("Volunteer Profile Dto is not valid")
+    VOLUNTEER_PROFILE_DTO_INVALID("Volunteer Profile Dto is not valid"),
     
     // suggestions
     SUGGESTION_NAME_INVALID("Activity Suggestion Name: %s, is not valid"),
