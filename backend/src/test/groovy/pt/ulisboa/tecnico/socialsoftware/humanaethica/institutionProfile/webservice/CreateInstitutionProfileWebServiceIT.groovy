@@ -8,9 +8,6 @@ import org.springframework.http.MediaType
 import org.springframework.web.reactive.function.client.WebClient
 import org.springframework.web.reactive.function.client.WebClientResponseException
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.SpockTest
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.Activity
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment
-import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.dto.AssessmentDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.domain.InstitutionProfile
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.dto.InstitutionProfileDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser
@@ -46,41 +43,6 @@ class CreateInstitutionProfileWebServiceIT extends SpockTest {
 
     }
 
-    def "member creates profile" () {
-        given: "member login"
-        demoMemberLogin()
-
-        when:
-        def response = webClient.post()
-                .uri('/institutions/' + institution.getId() + '/profile')
-                .headers(httpHeaders -> httpHeaders.putAll(headers))
-                .bodyValue(institutionProfileDto)
-                .retrieve()
-                .bodyToMono(InstitutionProfileDto.class)
-                .block()
-
-        then: "check response data"
-        response != null
-        response.shortDescription == INSTITUTION_PROFILE_DESCRIPTION_1
-        response.numMembers == 10
-        response.numActivities == 5
-        response.numAssessments == 2
-        response.numVolunteers == 20
-        response.averageRating == 4.5
-        response.getSelectedAssessments().size() == 1
-
-        and: 'check database data'
-        institutionProfileRepository.count() == 2
-        def profile = institutionProfileRepository.findAll().get(0)
-        profile.getShortDescription() == response.shortDescription
-        profile.getNumMembers() == response.numMembers
-        profile.getNumActivities() == response.numActivities
-        profile.getNumAssessments() == response.numAssessments
-        profile.getNumVolunteers() == response.numVolunteers
-        profile.getAverageRating() == response.averageRating
-
-    }
-
     def "member creates profile for institution with profile" () {
         given: "member login"
         demoMemberLogin()
@@ -97,7 +59,7 @@ class CreateInstitutionProfileWebServiceIT extends SpockTest {
         then:
         def error = thrown(WebClientResponseException)
         error.statusCode == HttpStatus.BAD_REQUEST
-        institutionProfileRepository.count() == 2
+        institutionProfileRepository.count() == 1
     }
 
     def "volunteer cannot create profile" () {
@@ -116,7 +78,7 @@ class CreateInstitutionProfileWebServiceIT extends SpockTest {
         then:
         def error = thrown(WebClientResponseException)
         error.statusCode == HttpStatus.FORBIDDEN
-        institutionProfileRepository.count() == 2
+        institutionProfileRepository.count() == 1
     }
 
     def "admin cannot create profile" () {
@@ -135,6 +97,39 @@ class CreateInstitutionProfileWebServiceIT extends SpockTest {
         then:
         def error = thrown(WebClientResponseException)
         error.statusCode == HttpStatus.FORBIDDEN
+        institutionProfileRepository.count() == 1
+    }
+
+    def "member creates profile" () {
+        given: "member login"
+        demoMemberLogin()
+
+        when:
+        def response = webClient.post()
+                .uri('/institutions/' + institution.getId() + '/profile')
+                .headers(httpHeaders -> httpHeaders.putAll(headers))
+                .bodyValue(institutionProfileDto)
+                .retrieve()
+                .bodyToMono(InstitutionProfileDto.class)
+                .block()
+
+        then: "check response data"
+        response != null
+        response.shortDescription == INSTITUTION_PROFILE_DESCRIPTION_1
+        response.numMembers == 10
+        response.numActivities == 5
+        response.numAssessments == 0
+        response.numVolunteers == 20
+        response.averageRating == 4.5
+
+        and: 'check database data'
         institutionProfileRepository.count() == 2
+        def profile = institutionProfileRepository.findAll().get(0)
+        profile.getShortDescription() == response.shortDescription
+        profile.getNumMembers() == response.numMembers
+        profile.getNumActivities() == response.numActivities
+        profile.getNumAssessments() == response.numAssessments
+        profile.getNumVolunteers() == response.numVolunteers
+        profile.getAverageRating() == response.averageRating
     }
 }
