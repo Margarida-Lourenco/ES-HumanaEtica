@@ -128,8 +128,54 @@ class CreateVolunteerProfileMethodTest extends SpockTest {
 
         where:
         shortBio      || errorMessage
-        "TooShort"    || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID  // Less than 10 characters
-        "123456789"   || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID  // Exactly 9 characters
+        "TooShort"    || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID  
+        "aabbccdde"   || ErrorMessage.VOLUNTEER_PROFILE_SHORT_BIO_LENGTH_INVALID  
+    }
+
+    @Unroll
+    def "create volunteer profile and participations are not rated"() {
+        given:
+        def volunteer = Mock(Volunteer)
+
+        def participation1 = Mock(Participation) {
+            getId() >> 1
+            getMemberRating() >> memberRating
+            getVolunteerRating() >> volunteerRating
+        }
+        def participation2 = Mock(Participation) {
+            getId() >> 2
+            getMemberRating() >> memberRating
+            getVolunteerRating() >> volunteerRating
+        }
+        def participation3 = Mock(Participation) {
+            getId() >> 3
+            getMemberRating() >> memberRating
+            getVolunteerRating() >> volunteerRating
+        }
+
+        def participations = [participation1, participation2, participation3]
+        volunteer.getParticipations() >> participations
+
+        def selectedParticipationDtos = selectedIds.collect { id ->
+            def participationDto = new ParticipationDto()
+            participationDto.setId(id)
+            return participationDto
+        }
+
+        volunteerProfileDto.participations = selectedParticipationDtos
+
+        when: 
+        new VolunteerProfile(volunteer, volunteerProfileDto)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == ErrorMessage.VOLUNTEER_PROFILE_SELECTED_PARTICIPATION_NOT_EVALUATED
+
+        where:
+        memberRating | volunteerRating | selectedIds
+        null         | 5               | [1, 2]
+        4            | null            | [1]
+        null         | null            | [1, 2, 3]
     }
 
     @Unroll
