@@ -69,6 +69,7 @@ public enum ErrorMessage {
     REPORT_AFTER_ACTIVTY_CLOSED("The activity period is already closed"),
     REPORT_NOT_FOUND("Report not found with id %d"),
 
+
     // Volunteer Profile
     VOLUNTEER_PROFILE_NOT_FOUND("Volunteer profile not found"),
     USER_NOT_VOLUNTEER("User is not a volunteer"),
@@ -81,6 +82,19 @@ public enum ErrorMessage {
     VOLUNTEER_PROFILE_SELECTED_PARTICIPATION_NOT_EVALUATED("Selected participation not evaluated"),
     VOLUNTEER_PROFILE_INVALID_SELECTED_PARTICIPATIONS("Selected participations are not valid"),
     VOLUNTEER_PROFILE_DTO_INVALID("Volunteer Profile Dto is not valid"),
+
+    // Institution Profile
+    INSTITUTION_NULL("Institution cannot be null"),
+    INSTITUTION_PROFILE_NOT_FOUND("Institution profile not found"),
+    INSTITUTION_HAS_PROFILE("Institution profile already exists"),
+    SHORT_DESCRIPTION_TOO_SHORT("Short description is too short. Minimum length is %s characters"),
+    NEGATIVE_NUMBER_OF_MEMBERS("Number of members cannot be negative"),
+    NEGATIVE_NUMBER_OF_ACTIVITIES("Number of activities cannot be negative"),
+    NEGATIVE_NUMBER_OF_ASSESSMENTS("Number of assessments cannot be negative"),
+    NEGATIVE_NUMBER_OF_VOLUNTEERS("Number of volunteers cannot be negative"),
+    INSUFFICIENT_SELECTED_ASSESSMENTS("Insufficient selected assessments. Minimum percentage is %s%%"),
+    INSUFFICIENT_RECENT_ASSESSMENTS("Insufficient recent assessments. Minimum percentage is %s%% of most recent assessments"),
+
     
     // suggestions
     SUGGESTION_NAME_INVALID("Activity Suggestion Name: %s, is not valid"),
