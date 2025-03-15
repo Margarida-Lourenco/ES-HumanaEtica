@@ -24,6 +24,7 @@ public class InstitutionProfileService {
     @Transactional(isolation = Isolation.REPEATABLE_READ)
     public InstitutionProfileDto createInstitutionProfile(Integer institutionId, InstitutionProfileDto institutionProfileDto) {
         if(institutionId == null) throw new HEException(ErrorMessage.INSTITUTION_NOT_FOUND);
+        
         Institution institution = (Institution) institutionRepository.findById(institutionId)
                 .orElseThrow(() -> new HEException(ErrorMessage.INSTITUTION_NOT_FOUND));
 
@@ -37,8 +38,8 @@ public class InstitutionProfileService {
     public InstitutionProfileDto getInstitutionProfile(Integer institutionId) {
         if (institutionId == null) throw new HEException(ErrorMessage.INSTITUTION_NOT_FOUND);
 
-        InstitutionProfile profile = institutionProfileRepository.getInstitutionProfileById(institutionId);
-        if (profile == null) throw new HEException(ErrorMessage.INSTITUTION_PROFILE_NOT_FOUND);
+        InstitutionProfile profile = institutionProfileRepository.findByInstitutionId(institutionId)
+            .orElseThrow(() -> new HEException(ErrorMessage.INSTITUTION_PROFILE_NOT_FOUND));
 
         return new InstitutionProfileDto(profile);
 
