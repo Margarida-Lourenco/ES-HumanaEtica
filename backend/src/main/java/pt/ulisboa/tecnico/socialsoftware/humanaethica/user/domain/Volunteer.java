@@ -1,5 +1,12 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain;
 
+import jakarta.persistence.*;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain.VolunteerProfile;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +35,9 @@ public class Volunteer extends User {
     @OneToMany(mappedBy = "volunteer")
     private List<Report> reports = new ArrayList<>();
 
+    @OneToOne(mappedBy = "volunteer", cascade = CascadeType.ALL)
+    private VolunteerProfile volunteerProfile;
+
     @OneToMany(mappedBy = "volunteer")
     private List<ActivitySuggestion> suggestions = new ArrayList<>();
 
@@ -40,6 +50,14 @@ public class Volunteer extends User {
 
     public Volunteer(String name, State state) {
         super(name, Role.VOLUNTEER, state);
+    }
+
+    public VolunteerProfile getVolunteerProfile(){
+        return volunteerProfile;
+    }
+
+    public void  addVolunteerProfile(VolunteerProfile volunteerProfile){
+        this.volunteerProfile = volunteerProfile;
     }
 
     public List<ActivitySuggestion> getSuggestions() {

@@ -51,6 +51,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.repository.ThemeRepo
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.ThemeService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.Mailer
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.VolunteerProfileService
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.repository.VolunteerProfileRepository
 import spock.lang.Specification
 
 import java.time.LocalDateTime
@@ -243,6 +245,13 @@ class SpockTest extends Specification {
     public static final String ACTIVITY_DESCRIPTION_2 = "activity description 2"
     public static final String ACTIVITY_SUSPENSION_JUSTIFICATION_VALID = "This is a valid justification."
 
+    // volunteer profile
+    //public static final String VOLUNTEER_PROFILE_SHORT_BIO_1 = "short personal bio"
+    //public static final int VOLUNTEER_PROFILE_NUM_TOTAL_ENROLLMENTS_1 = 1
+    //public static final int VOLUNTEER_PROFILE_NUM_TOTAL_PARTICIPATIONS_1 = 2
+    //public static final int VOLUNTEER_PROFILE_NUM_TOTAL_ASSESSMENTS_1 = 1
+    //public static final double VOLUNTEER_PROFILE_AVERAGE_RATING_1 = 4.5
+
     @Autowired
     ActivityRepository activityRepository
 
@@ -372,6 +381,11 @@ class SpockTest extends Specification {
         return report
     }
 
+    @Autowired
+    VolunteerProfileService volunteerProfileService
+
+    @Autowired
+    VolunteerProfileRepository volunteerProfileRepository
     //institution profile
     public static final String INSTITUTION_PROFILE_DESCRIPTION_1 = "This is a valid short description"
     public static final String INSTITUTION_PROFILE_DESCRIPTION_2 = "Invalid"
