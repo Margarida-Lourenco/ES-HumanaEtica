@@ -28,6 +28,8 @@ public class InstitutionProfileService {
         Institution institution = (Institution) institutionRepository.findById(institutionId)
                 .orElseThrow(() -> new HEException(ErrorMessage.INSTITUTION_NOT_FOUND));
 
+        if (institution.getProfile() != null) throw new HEException(ErrorMessage.INSTITUTION_HAS_PROFILE);
+
         InstitutionProfile profile = new InstitutionProfile(institution, institutionProfileDto);
         institutionProfileRepository.save(profile);
 
