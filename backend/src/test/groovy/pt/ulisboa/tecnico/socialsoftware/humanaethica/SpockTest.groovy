@@ -22,6 +22,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollme
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.dto.EnrollmentDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.InstitutionProfileService
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.domain.InstitutionProfile
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.dto.InstitutionProfileDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.repository.InstitutionProfileRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.ParticipationService
@@ -322,11 +324,37 @@ class SpockTest extends Specification {
         return report
     }
 
+    //institution profile
+    public static final String INSTITUTION_PROFILE_DESCRIPTION_1 = "This is a valid short description"
+    public static final String INSTITUTION_PROFILE_DESCRIPTION_2 = "Invalid"
+
     @Autowired
     InstitutionProfileService institutionProfileService
 
     @Autowired
     InstitutionProfileRepository institutionProfileRepository
+
+    def createInstitutionProfileDto(id, institutionId, name, description, members,
+    activities, numAssessments, volunteers, rating, assessments) {
+        def institutionProfileDto = new InstitutionProfileDto()
+        institutionProfileDto.setId(id)
+        institutionProfileDto.setInstitutionId(institutionId)
+        institutionProfileDto.setInstitutionName(name)
+        institutionProfileDto.setShortDescription(description)
+        institutionProfileDto.setNumMembers(members)
+        institutionProfileDto.setNumActivities(activities)
+        institutionProfileDto.setNumAssessments(numAssessments)
+        institutionProfileDto.setNumVolunteers(volunteers)
+        institutionProfileDto.setAverageRating(rating)
+        institutionProfileDto.setSelectedAssessments(assessments)
+        institutionProfileDto
+    }
+
+    def saveInstitutionProfile(institution, institutionProfileDto) {
+        def institutionProfile = new InstitutionProfile(institution, institutionProfileDto)
+        institutionProfileRepository.save(institutionProfile)
+        return institutionProfile
+    }
 
     // clean database
 
