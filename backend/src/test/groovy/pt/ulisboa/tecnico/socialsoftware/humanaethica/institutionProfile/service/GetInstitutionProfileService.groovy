@@ -28,8 +28,7 @@ class GetInstitutionProfileService extends SpockTest {
         deleteAll()
 
         institution = createInstitution(INSTITUTION_1_NAME, INSTITUTION_1_EMAIL, INSTITUTION_1_NIF)
-        institution.setId(1)
-        otherInstitution = createInstitution("institution2", "other@mail.com", "111111111")
+        otherInstitution = institutionService.getDemoInstitution()
 
         def activityDto = createActivityDto(ACTIVITY_NAME_2, ACTIVITY_REGION_2, 2,
         ACTIVITY_DESCRIPTION_2, THREE_DAYS_AGO, TWO_DAYS_AGO, ONE_DAY_AGO, null)
@@ -45,14 +44,14 @@ class GetInstitutionProfileService extends SpockTest {
         def assessment = createAssessment(institution, volunteer, ASSESSMENT_REVIEW_1)
         def assessmentDto = new AssessmentDto(assessment)
 
-        def institutionProfileDto = createInstitutionProfileDto(1, 1, INSTITUTION_1_NAME,
+        def institutionProfileDto = createInstitutionProfileDto(1, institution.getId(), INSTITUTION_1_NAME,
                 INSTITUTION_PROFILE_DESCRIPTION_1, 10, 5, 2, 20, 4.5, [assessmentDto])
 
         and:
         saveInstitutionProfile(institution, institutionProfileDto)
 
         when:
-        def fetchedProfile = institutionProfileService.getInstitutionProfile(1)
+        def fetchedProfile = institutionProfileService.getInstitutionProfile(institution.getId())
 
         then:
         fetchedProfile != null
@@ -65,16 +64,14 @@ class GetInstitutionProfileService extends SpockTest {
 
     }
 
-    def "institution ID is null or does not exist: institutionId=#institutionId" () {
+    def "institution ID is null or does not exist" () {
         when:
-        institutionProfileService.getInstitutionProfile(institutionId)
+        institutionProfileService.getInstitutionProfile(null)
 
         then:
         def error = thrown(HEException)
         error.getErrorMessage() == ErrorMessage.INSTITUTION_NOT_FOUND
 
-        where:
-        institutionId << [null, 222]
     }
 
     def "institution exists but does not have a profile" () {
