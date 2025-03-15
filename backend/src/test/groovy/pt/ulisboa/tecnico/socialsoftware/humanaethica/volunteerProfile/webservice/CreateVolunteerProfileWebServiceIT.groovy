@@ -1,4 +1,4 @@
-/*package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.webservice
+package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.webservice
 
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -30,19 +30,20 @@ class CreateVolunteerProfileWebServiceIT extends SpockTest {
         headers = new HttpHeaders()
         headers.setContentType(MediaType.APPLICATION_JSON)
 
+        given:
         volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
+        userRepository.save(volunteer)
 
-        volunteerProfileDto = new VolunteerProfileDto(
-                id: 1,
-                shortBio: "short valid bio",
-                numTotalAssessments: 0,
-                numTotalEnrollments: 0,
-                numTotalParticipations: 0,
-                averageRating: 0,
-        )
+        volunteerProfileDto = new VolunteerProfileDto()
+        volunteerProfileDto.shortBio = "short personal bio"
+        volunteerProfileDto.numTotalEnrollments = 0
+        volunteerProfileDto.numTotalParticipations = 0
+        volunteerProfileDto.numTotalAssessments = 0
+        volunteerProfileDto.averageRating = 0
 
-        def volunteerProfile = new VolunteerProfile(volunteer, volunteerProfileDto)
-        volunteerProfileRepository.save(volunteerProfile)
+        and: "a profile"
+        def profile1 = new VolunteerProfile(volunteer, volunteerProfileDto)
+        volunteerProfileRepository.save(profile1)
     }
 
     def 'volunteer creates volunteer profile'() {
@@ -51,7 +52,7 @@ class CreateVolunteerProfileWebServiceIT extends SpockTest {
 
         when:
         def response = webClient.post()
-                .uri("/volunteer_profile/{volunteerId}", volunteer.id)
+                .uri("/volunteer_profile/${volunteer.id}")
                 .headers(httpHeaders -> httpHeaders.putAll(headers))
                 .bodyValue(volunteerProfileDto)
                 .retrieve()
@@ -60,24 +61,23 @@ class CreateVolunteerProfileWebServiceIT extends SpockTest {
 
 
         then: 
-        response.shortBio == "short valid bio"
+        response.shortBio == "short personal bio"
         response.numTotalAssessments == 0
         response.numTotalEnrollments == 0
         response.numTotalParticipations == 0
         response.averageRating == 0
-        //response.volunteer.id == volunteer.id
 
         and:
-        volunteerProfileRepository.count() == 1
-        //def volunteer = volunteerProfileRepository.findAll().get(1)
-        def user = userRepository.findById(1).orElse(null)
-        assert user instanceof Volunteer
-        user.volunteerProfile.getShortBio() == "short valid bio"
-        user.volunteerProfile.getNumTotalAssessments() == 0
-        user.volunteerProfile.getNumTotalEnrollments() == 0
-        user.volunteerProfile.getNumTotalParticipations() == 0
-        user.volunteerProfile.getAverageRating() == 0
-        //user.volunteerProfile.getVolunteer() == volunteer
+        volunteerProfileRepository.count() == 2
+        def volunteerProfile = volunteerProfileRepository.findAll().get(1)
+        volunteerProfile.getShortBio() == "short personal bio"
+        volunteerProfile.getNumTotalEnrollments() == 0
+        volunteerProfile.getNumTotalParticipations() == 0
+        volunteerProfile.getNumTotalAssessments() == 0
+        volunteerProfile.getAverageRating() == 0
+
+        cleanup:
+        deleteAll()
 
     }
 
@@ -85,12 +85,12 @@ class CreateVolunteerProfileWebServiceIT extends SpockTest {
     def 'volunteer create volunteer profile with error'() {
         given:
         demoVolunteerLogin()
-        and: 'a name with blanks'
-        volunteerProfileDto.shorBio = " "
+        and: 'a bio with blanks'
+        volunteerProfileDto.shortBio = " "
 
         when:
         def response = webClient.post()
-                .uri("/volunteer_profile/{volunteerId}", volunteer.id)
+                .uri("/volunteer_profile/${volunteer.id}")
                 .headers(httpHeaders -> httpHeaders.putAll(headers))
                 .bodyValue(volunteerProfileDto)
                 .retrieve()
@@ -107,13 +107,13 @@ class CreateVolunteerProfileWebServiceIT extends SpockTest {
     }
 
     
-    def 'member cannot create activity suggestion'() {
+    def 'member cannot create volunteer profile'() {
         given:
         demoMemberLogin()
 
         when:
         def response = webClient.post()
-                .uri("/volunteer_profile/{volunteerId}", volunteer.id)
+                .uri("/volunteer_profile/${volunteer.id}")
                 .headers(httpHeaders -> httpHeaders.putAll(headers))
                 .bodyValue(volunteerProfileDto)
                 .retrieve()
@@ -130,13 +130,13 @@ class CreateVolunteerProfileWebServiceIT extends SpockTest {
     }
     
 
-    def 'admin cannot create activity suggestion'() {
+    def 'admin cannot create volunteer profile'() {
         given:
         demoAdminLogin()
 
         when:
         def response = webClient.post()
-                .uri("/volunteer_profile/{volunteerId}", volunteer.id)
+                .uri("/volunteer_profile/${volunteer.id}")
                 .headers(httpHeaders -> httpHeaders.putAll(headers))
                 .bodyValue(volunteerProfileDto)
                 .retrieve()
@@ -153,4 +153,3 @@ class CreateVolunteerProfileWebServiceIT extends SpockTest {
     }
 
 }
-*/
