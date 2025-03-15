@@ -9,15 +9,15 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.SpockTest
 import org.springframework.http.HttpStatus
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.dto.UserDto
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.VolunteerProfileService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain.VolunteerProfile
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.dto.VolunteerProfileDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.User
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member
 
-
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class GetVolunteerProfileWebServiceIT extends SpockTest {
+class GetVolunteerProfileWebServiceIT extends SpockTest{ 
     @LocalServerPort
     private int port
 
@@ -30,17 +30,16 @@ class GetVolunteerProfileWebServiceIT extends SpockTest {
         headers = new HttpHeaders()
         headers.setContentType(MediaType.APPLICATION_JSON)
 
-        volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
-
         given:
-        def volunteerProfileDto = new VolunteerProfileDto(
-                id: 1,
-                shortBio: "short valid bio",
-                numTotalAssessments: 0,
-                numTotalEnrollments: 0,
-                numTotalParticipations: 0,
-                averageRating: 0,
-        )
+        def volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
+        volunteer = userRepository.save(volunteer)
+
+        def volunteerProfileDto = new VolunteerProfileDto()
+        volunteerProfileDto.shortBio = "short personal bio"
+        volunteerProfileDto.numTotalEnrollments = 0
+        volunteerProfileDto.numTotalParticipations = 0
+        volunteerProfileDto.numTotalAssessments = 0
+        volunteerProfileDto.averageRating = 0
 
         and: "a profile"
         def profile1 = new VolunteerProfile(volunteer, volunteerProfileDto)
@@ -51,26 +50,25 @@ class GetVolunteerProfileWebServiceIT extends SpockTest {
     def "get volunteer profile"() {
         given: "member login"
         demoMemberLogin()
-
+        
         when:
         def response = webClient.get()
-                .uri("/volunteer_profile/{volunteerId}", volunteer.id)
-                .headers(httpHeaders -> httpHeaders.putAll(headers))
+                .uri("/volunteer_profile/${volunteer.id}")
                 .retrieve()
-                .bodyToFlux(VolunteerProfileDto.class)
-                .collectList()
+                .bodyToMono(VolunteerProfileDto.class)
                 .block()
 
+
         then: "check response"
-        response.size() == 1
-        response.get(0).shortBio == "short valid bio"
-        response.get(0).numTotalParticipations == 0
-        response.get(0).numTotalEnrollments == 0
-        response.get(0).numTotalAssessments == 0
-        response.get(0).averageRating == 0
+        response.shortBio == "short valid bio"
+        response.numTotalParticipations == 0
+        response.numTotalEnrollments == 0
+        response.numTotalAssessments == 0
+        response.averageRating == 0
 
         cleanup:
         deleteAll()
     }
-}
-*/
+}*/
+
+
