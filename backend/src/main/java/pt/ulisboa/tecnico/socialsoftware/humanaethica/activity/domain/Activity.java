@@ -315,6 +315,7 @@ public class Activity {
         return institution;
     }
 
+    
     private void verifyInvariants() {
         nameIsRequired();
         regionIsRequired();

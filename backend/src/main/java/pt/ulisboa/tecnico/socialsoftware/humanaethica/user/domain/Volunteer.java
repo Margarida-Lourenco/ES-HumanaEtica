@@ -1,5 +1,6 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain;
 
+<<<<<<< backend/src/main/java/pt/ulisboa/tecnico/socialsoftware/humanaethica/user/domain/Volunteer.java
 import jakarta.persistence.*;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollment;
@@ -7,9 +8,18 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.domain.VolunteerProfile;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.domain.ActivitySuggestion;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.enrollment.domain.Enrollment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.participation.domain.Participation;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.report.domain.Report;
 
 @Entity
 @DiscriminatorValue(User.UserTypes.VOLUNTEER)
@@ -29,6 +39,9 @@ public class Volunteer extends User {
     @OneToOne(mappedBy = "volunteer", cascade = CascadeType.ALL)
     private VolunteerProfile volunteerProfile;
 
+    @OneToMany(mappedBy = "volunteer")
+    private List<ActivitySuggestion> suggestions = new ArrayList<>();
+
     public Volunteer() {
     }
 
@@ -47,6 +60,15 @@ public class Volunteer extends User {
     public void  addVolunteerProfile(VolunteerProfile volunteerProfile){
         this.volunteerProfile = volunteerProfile;
     }
+
+    public List<ActivitySuggestion> getSuggestions() {
+        return suggestions;
+    }
+
+    public void addSuggestion(ActivitySuggestion suggestion) {
+        this.suggestions.add(suggestion);
+    }
+
     public List<Enrollment> getEnrollments() {
         return enrollments;
     }

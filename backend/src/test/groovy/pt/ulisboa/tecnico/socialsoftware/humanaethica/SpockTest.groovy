@@ -38,6 +38,10 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserReposi
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.InstitutionService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.repository.InstitutionRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.repository.ActivityRepository
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.repository.ActivitySuggestionRepository
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.ActivitySuggestionService
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.domain.ActivitySuggestion
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.dto.ActivitySuggestionDto
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.ActivityService
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.repository.ThemeRepository
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.ThemeService
@@ -72,6 +76,13 @@ class SpockTest extends Specification {
     public static final LocalDateTime IN_ONE_DAY = DateHandler.now().plusDays(1)
     public static final LocalDateTime IN_TWO_DAYS = DateHandler.now().plusDays(2)
     public static final LocalDateTime IN_THREE_DAYS = DateHandler.now().plusDays(3)
+    public static final LocalDateTime IN_SEVEN_DAYS = DateHandler.now().plusDays(7)
+    public static final LocalDateTime IN_SEVEN_DAYS_AND_FIVE_MIN = DateHandler.now().plusDays(7).plusMinutes(5);
+    public static final LocalDateTime IN_EIGHT_DAYS = DateHandler.now().plusDays(8)
+    public static final LocalDateTime IN_NINE_DAYS = DateHandler.now().plusDays(9)
+    public static final LocalDateTime IN_TEN_DAYS = DateHandler.now().plusDays(10)
+    
+
 
     // institution
 
@@ -256,6 +267,43 @@ class SpockTest extends Specification {
         activityDto
     }
 
+    // suggestion
+    
+    public static final String SUGGESTION_NAME_1 = "suggestion name 1"
+    public static final String SUGGESTION_NAME_2 = "suggestion name 2"
+    public static final String SUGGESTION_NAME_3 = "suggestion name 3"
+    public static final String SUGGESTION_REGION_1 = "suggestion region 1"
+    public static final String SUGGESTION_REGION_2 = "suggestion region 2"
+    public static final String SUGGESTION_DESCRIPTION_1 = "suggestion description 1"
+    public static final String SUGGESTION_DESCRIPTION_2 = "suggestion description 2"
+    public static final String SUGGESTION_ID_1 = "1"
+    public static final String SUGGESTION_ID_2 = "2"
+
+    @Autowired
+    ActivitySuggestionRepository activitySuggestionRepository
+
+    @Autowired
+    ActivitySuggestionService activitySuggestionService
+
+    def createActivitySuggestionDto(id, name, region, number, description,creation, start, end, deadline) {
+        def activitySuggestionDto = new ActivitySuggestionDto()
+        activitySuggestionDto.setId(id)
+        activitySuggestionDto.setName(name)
+        activitySuggestionDto.setRegion(region)
+        activitySuggestionDto.setParticipantsNumberLimit(number)
+        activitySuggestionDto.setDescription(description)
+        activitySuggestionDto.setCreationDate(DateHandler.toISOString(creation) )
+        activitySuggestionDto.setStartingDate(DateHandler.toISOString(start))
+        activitySuggestionDto.setEndingDate(DateHandler.toISOString(end))
+        activitySuggestionDto.setApplicationDeadline(DateHandler.toISOString(deadline))
+        activitySuggestionDto
+    }
+
+    def saveSuggestion(institution, volunteer, suggestionDto) {
+        def suggestion = new ActivitySuggestion(suggestionDto, institution, volunteer)
+        activitySuggestionRepository.save(suggestion)
+        return suggestion
+    }
 
     // enrollment
 
@@ -344,6 +392,7 @@ class SpockTest extends Specification {
         reportRepository.deleteAll()
         activityRepository.deleteAllActivityTheme()
         activityRepository.deleteAll()
+        activitySuggestionRepository.deleteAll()
         authUserRepository.deleteAll()
         userRepository.deleteAll()
         institutionRepository.deleteAll()
