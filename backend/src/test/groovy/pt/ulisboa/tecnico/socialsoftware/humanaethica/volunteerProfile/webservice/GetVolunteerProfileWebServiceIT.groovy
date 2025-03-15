@@ -1,4 +1,4 @@
-/*package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.webservice
+package pt.ulisboa.tecnico.socialsoftware.humanaethica.volunteerProfile.webservice
 
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -31,8 +31,8 @@ class GetVolunteerProfileWebServiceIT extends SpockTest{
         headers.setContentType(MediaType.APPLICATION_JSON)
 
         given:
-        def volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
-        volunteer = userRepository.save(volunteer)
+        volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
+        userRepository.save(volunteer)
 
         def volunteerProfileDto = new VolunteerProfileDto()
         volunteerProfileDto.shortBio = "short personal bio"
@@ -60,7 +60,7 @@ class GetVolunteerProfileWebServiceIT extends SpockTest{
 
 
         then: "check response"
-        response.shortBio == "short valid bio"
+        response.shortBio == "short personal bio"
         response.numTotalParticipations == 0
         response.numTotalEnrollments == 0
         response.numTotalAssessments == 0
@@ -69,6 +69,6 @@ class GetVolunteerProfileWebServiceIT extends SpockTest{
         cleanup:
         deleteAll()
     }
-}*/
+}
 
 
