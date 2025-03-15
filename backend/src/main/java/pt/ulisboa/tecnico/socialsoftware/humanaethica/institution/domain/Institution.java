@@ -15,6 +15,26 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.security.crypto.keygen.KeyGenerators;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.Activity;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.suggestion.domain.ActivitySuggestion;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.domain.Theme;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
+
 @Entity
 @Table(name = "institutions")
 public class Institution {
@@ -54,7 +74,10 @@ public class Institution {
 
     @OneToOne(mappedBy = "institution", cascade = CascadeType.ALL)
     private InstitutionProfile profile;
-
+    
+    @OneToMany(mappedBy = "institution", orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<ActivitySuggestion> suggestions = new ArrayList<>();
+    
     public Institution() {
     }
 
@@ -176,6 +199,14 @@ public class Institution {
 
     public void addActivity(Activity activity) {
         this.activities.add(activity);
+    }
+
+    public List<ActivitySuggestion> getSuggestions() {
+        return suggestions;
+    }
+
+    public void addSuggestion(ActivitySuggestion suggestion) {
+        this.suggestions.add(suggestion);
     }
 
     public List<Assessment> getAssessments() {
