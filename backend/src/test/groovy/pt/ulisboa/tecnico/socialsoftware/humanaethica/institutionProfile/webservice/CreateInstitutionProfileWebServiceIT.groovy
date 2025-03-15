@@ -124,7 +124,9 @@ class CreateInstitutionProfileWebServiceIT extends SpockTest {
 
         and: 'check database data'
         institutionProfileRepository.count() == 2
-        def profile = institutionProfileRepository.findAll().get(0)
+        def profile = institutionProfileRepository.findAll().find {
+            it.getInstitution().getId() == institution.getId()
+        }
         profile.getShortDescription() == response.shortDescription
         profile.getNumMembers() == response.numMembers
         profile.getNumActivities() == response.numActivities
