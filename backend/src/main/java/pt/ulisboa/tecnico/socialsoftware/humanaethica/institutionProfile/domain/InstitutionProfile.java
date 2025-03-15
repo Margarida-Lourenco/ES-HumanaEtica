@@ -94,14 +94,12 @@ public class InstitutionProfile {
             throw new HEException(ErrorMessage.NEGATIVE_NUMBER_OF_VOLUNTEERS);
         }
         
-        // Only check assessment percentage if we have assessments
         if (numAssessments > 0 && selectedAssessments != null && 
             (double) selectedAssessments.size() / numAssessments < MIN_SELECTED_ASSESSMENTS_PERCENTAGE) {
             throw new HEException(ErrorMessage.INSUFFICIENT_SELECTED_ASSESSMENTS, 
                                 Double.toString(MIN_SELECTED_ASSESSMENTS_PERCENTAGE * 100));
         }
 
-        // Only check recent assessments if we have selected assessments
         if (selectedAssessments != null && !selectedAssessments.isEmpty()) {
             int requiredRecentCount = (int) Math.ceil(selectedAssessments.size() * MIN_RECENT_ASSESSMENTS_PERCENTAGE);
             if (requiredRecentCount > 0) {
