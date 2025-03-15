@@ -1,5 +1,16 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain;
 
+import jakarta.persistence.*;
+import org.springframework.security.crypto.keygen.KeyGenerators;
+
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.activity.domain.Activity;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.assessment.domain.Assessment;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.domain.InstitutionProfile;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institutionProfile.dto.InstitutionProfileDto;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.theme.domain.Theme;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Member;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,6 +71,9 @@ public class Institution {
 
     @OneToMany(mappedBy = "institution" )
     private List<Assessment> assessments = new ArrayList<>();
+
+    @OneToOne(mappedBy = "institution", cascade = CascadeType.ALL)
+    private InstitutionProfile profile;
     
     @OneToMany(mappedBy = "institution", orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ActivitySuggestion> suggestions = new ArrayList<>();
@@ -212,5 +226,17 @@ public class Institution {
 
     public void deleteAssessment(Assessment assessment) {
         this.assessments.remove(assessment);
+    }
+
+    public InstitutionProfile getProfile() {
+        return profile;
+    }
+
+    public void setProfile(InstitutionProfile profile) {
+        this.profile = profile;
+        
+        if (profile != null && profile.getInstitution() != this) {
+            profile.setInstitution(this);
+        }
     }
 }
