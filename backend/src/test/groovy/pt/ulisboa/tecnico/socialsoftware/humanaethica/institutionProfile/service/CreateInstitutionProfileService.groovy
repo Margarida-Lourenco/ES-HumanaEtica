@@ -73,9 +73,36 @@ class CreateInstitutionProfileService extends SpockTest {
         storedProfile.numVolunteers == createdProfile.numVolunteers
         storedProfile.averageRating == createdProfile.averageRating
         storedProfile.getSelectedAssessments().size() == 1
+
     }
 
-    def "institution ID is null or does not exist" () {
+    def "institution already has a profile" () {
+        given:
+        def volunteer = createVolunteer(USER_1_NAME, USER_1_USERNAME, USER_1_EMAIL, AuthUser.Type.NORMAL, User.State.APPROVED)
+        def assessment = createAssessment(institution, volunteer, ASSESSMENT_REVIEW_1)
+        def assessmentDto = new AssessmentDto(assessment)
+
+        def institutionProfileDto = createInstitutionProfileDto(1, institution.getId(), INSTITUTION_1_NAME,
+                INSTITUTION_PROFILE_DESCRIPTION_1, 10, 5, 2, 20, 4.5, [assessmentDto])
+
+        def initialSize = institutionProfileRepository.findAll().size()
+
+        and:
+        saveInstitutionProfile(institution, institutionProfileDto)
+
+        when:
+        def createdProfile = institutionProfileService.createInstitutionProfile(institution.getId(), institutionProfileDto)
+
+        then:
+        def error = thrown(HEException)
+        error.getErrorMessage() == ErrorMessage.INSTITUTION_HAS_PROFILE
+
+        and:
+        institutionProfileRepository.findAll().size() == initialSize + 1 //previous save
+
+    }
+
+    def "institution ID is null or does not exit" () {
         given:
         def institutionProfileDto = new InstitutionProfileDto()
 
