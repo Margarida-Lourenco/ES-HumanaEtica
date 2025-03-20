@@ -7,6 +7,7 @@
       disable-pagination
       :hide-default-footer="true"
       :mobile-breakpoint="0"
+      data-cy="volunteerActivitySuggestionsTable"
     >
       <template v-slot:top>
         <v-card-title>
@@ -25,13 +26,19 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
+import Volunteer from '@/models/volunteer/Volunteer';
+// import { show } from 'cli-cursor';
+import RemoteServices from '@/services/RemoteServices';
+
 
 @Component({
   components: {
   },
 })
 export default class VolunteerActivitySuggestionsView extends Vue {
-  //activitySuggestions: ActivitySuggestion[] = []; // TODO: this is the object that will be used to fill in the table
+  activitySuggestions: ActivitySuggestion[] = []; 
+  volunteer: Volunteer = new Volunteer();
   search: string = '';
   headers: object = [
     {
@@ -39,6 +46,12 @@ export default class VolunteerActivitySuggestionsView extends Vue {
       value: 'name',
       align: 'left',
       width: '10%',
+    },
+    {
+      text: 'Institution',
+      value: 'institutionName',
+      align: 'left',
+      width: '10%', 
     },
     {
       text: 'Description',
@@ -93,7 +106,11 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   async created() {
     await this.$store.dispatch('loading');
     try {
-      // TODO
+      let userId = this.$store.getters.getUser.id;
+      this.activitySuggestions = await RemoteServices.getActivitySuggestionsVolunteer(
+        userId ?? 0,
+      );
+      console.log(this.activitySuggestions);
     } catch (error) {
       await this.$store.dispatch('error', error);
     }

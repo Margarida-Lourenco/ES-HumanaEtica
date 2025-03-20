@@ -15,6 +15,7 @@ import Enrollment from '@/models/enrollment/Enrollment';
 import Participation from '@/models/participation/Participation';
 import Assessment from '@/models/assessment/Assessment';
 import Report from '@/models/report/Report';
+import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
 
 const httpClient = axios.create();
 httpClient.defaults.timeout = 100000;
@@ -802,6 +803,21 @@ export default class RemoteServices {
       .then((response) => {
         return response.data.map((theme: any) => {
           return new Theme(theme);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  // ActivitySuggestion Controller
+
+  static async getActivitySuggestionsVolunteer(volunteerId: number): Promise<ActivitySuggestion[]> {
+    return httpClient
+      .get(`/activitySuggestions/volunteer/${volunteerId}`)
+      .then((response) => {
+        return response.data.map((activitySuggestion: any) => {
+          return new ActivitySuggestion(activitySuggestion);
         });
       })
       .catch(async (error) => {

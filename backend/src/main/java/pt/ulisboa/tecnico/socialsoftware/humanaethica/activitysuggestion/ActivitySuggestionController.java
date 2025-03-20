@@ -23,6 +23,12 @@ public class ActivitySuggestionController {
         return this.activitySuggestionService.getActivitySuggestionsByInstitution(institutionId);
     }
 
+    @GetMapping("/volunteer/{volunteerId}")
+    @PreAuthorize("hasRole('ROLE_VOLUNTEER') ")
+    public List<ActivitySuggestionDto> getActivitySuggestionsVolunteer(@PathVariable Integer volunteerId) {
+        return this.activitySuggestionService.getActivitySuggestionsByVolunteer(volunteerId);
+    }
+
     @PostMapping("/institution/{institutionId}")
     @PreAuthorize("hasRole('ROLE_VOLUNTEER')")
     public ActivitySuggestionDto createActivitySuggestion(Principal principal, @PathVariable Integer institutionId, @Valid @RequestBody ActivitySuggestionDto activitySuggestionDto) {
