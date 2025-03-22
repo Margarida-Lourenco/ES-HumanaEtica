@@ -18,8 +18,12 @@
             class="mx-2"
           />
           <v-spacer />
+          <v-btn color="primary" dark @click="newActivitySuggestion" data-cy="newActivitySuggestion"
+            >New Activity Suggestion</v-btn
+          >
         </v-card-title>
       </template>
+      
     </v-data-table>
   </v-card>
 </template>
@@ -40,6 +44,7 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   activitySuggestions: ActivitySuggestion[] = []; 
   volunteer: Volunteer = new Volunteer();
   search: string = '';
+  currentActivitySuggestion: ActivitySuggestion | null = null;
   headers: object = [
     {
       text: 'Name',
@@ -115,6 +120,10 @@ export default class VolunteerActivitySuggestionsView extends Vue {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
+  }
+
+  newActivitySuggestion() {
+    this.currentActivitySuggestion = new ActivitySuggestion();
   }
 }
 </script>
