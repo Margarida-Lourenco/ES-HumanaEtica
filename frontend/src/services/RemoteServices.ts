@@ -810,7 +810,7 @@ export default class RemoteServices {
       });
   }
 
-  // ActivitySuggestion Controller
+  // Activity Suggestion Controller
 
   static async getActivitySuggestionsVolunteer(volunteerId: number): Promise<ActivitySuggestion[]> {
     return httpClient
@@ -819,6 +819,17 @@ export default class RemoteServices {
         return response.data.map((activitySuggestion: any) => {
           return new ActivitySuggestion(activitySuggestion);
         });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async createActivitySuggestion(institutionId: number, activitySuggestion: ActivitySuggestion) {
+    return httpClient
+      .put(`/activitySuggestions/institution/${institutionId}`, activitySuggestion)
+      .then((response) => {
+        return new ActivitySuggestion(response.data);
       })
       .catch(async (error) => {
         throw Error(await this.errorMessage(error));

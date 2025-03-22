@@ -25,6 +25,12 @@
       </template>
       
     </v-data-table>
+    <activitySuggestion-dialog
+      v-if="currentActivitySuggestion && editActivitySuggestionDialog"
+      v-model="editActivitySuggestionDialog"
+      v-on:save-activitySuggestion="onSaveActivitySuggestion"
+      v-on:close-activitySuggestion-dialog="onCloseActivitySuggestionDialog"
+    />
   </v-card>
 </template>
 
@@ -32,12 +38,14 @@
 import { Component, Vue } from 'vue-property-decorator';
 import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
 import Volunteer from '@/models/volunteer/Volunteer';
+import ActivitySuggestionDialog from './ActivitySuggestionDialog.vue';
 // import { show } from 'cli-cursor';
 import RemoteServices from '@/services/RemoteServices';
 
 
 @Component({
   components: {
+    ActivitySuggestionDialog,
   },
 })
 export default class VolunteerActivitySuggestionsView extends Vue {
@@ -45,6 +53,7 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   volunteer: Volunteer = new Volunteer();
   search: string = '';
   currentActivitySuggestion: ActivitySuggestion | null = null;
+  editActivitySuggestionDialog: boolean = false;
   headers: object = [
     {
       text: 'Name',
@@ -124,6 +133,17 @@ export default class VolunteerActivitySuggestionsView extends Vue {
 
   newActivitySuggestion() {
     this.currentActivitySuggestion = new ActivitySuggestion();
+    this.editActivitySuggestionDialog = true;
+  }
+
+  onCloseActivitySuggestionDialog() {
+    this.currentActivitySuggestion = null;
+    this.editActivitySuggestionDialog = false;
+  }
+
+  onSaveActivitySuggestion() {
+    this.editActivitySuggestionDialog = false;
+    this.currentActivitySuggestion = null;
   }
 }
 </script>
