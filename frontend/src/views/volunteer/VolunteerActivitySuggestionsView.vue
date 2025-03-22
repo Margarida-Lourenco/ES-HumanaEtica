@@ -28,7 +28,6 @@
     <activitySuggestion-dialog
       v-if="currentActivitySuggestion && editActivitySuggestionDialog"
       v-model="editActivitySuggestionDialog"
-      v-on:save-activitySuggestion="onSaveActivitySuggestion"
       v-on:close-activitySuggestion-dialog="onCloseActivitySuggestionDialog"
     />
   </v-card>

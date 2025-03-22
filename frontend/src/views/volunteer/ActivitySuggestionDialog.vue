@@ -90,11 +90,12 @@
             Close
           </v-btn>
           <v-btn
+            v-if="canSave"
             color="blue-darken-1"
             variant="text"
-            @click="createActivitySuggestion"
+            @click="$emit('close-activitySuggestion-dialog')" 
           >
-            Save
+            Create
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -125,17 +126,17 @@
       this.editActivitySuggestion = new ActivitySuggestion(this.activitySuggestion);
     }
   
-    // isNumberValid(value: any) {
-    //   if (!/^\d+$/.test(value)) return false;
-    //   const parsedValue = parseInt(value);
-    //   return parsedValue >= 1 && parsedValue <= 5;
-    // }
+    isNumberValid(value: any) {
+      if (!/^\d+$/.test(value)) return false;
+      const parsedValue = parseInt(value);
+      return parsedValue >= 1 && parsedValue <= 5;
+    }
   
     get canSave(): boolean {
       return (
         //this.cypressCondition ||
         (!!this.editActivitySuggestion.name &&
-          !!this.editActivitySuggestion.institution &&
+          // !!this.editActivitySuggestion.institution &&
           !!this.editActivitySuggestion.description &&
           !!this.editActivitySuggestion.region &&
           !!this.editActivitySuggestion.participantsNumberLimit &&
@@ -143,21 +144,6 @@
           !!this.editActivitySuggestion.endingDate &&
           !!this.editActivitySuggestion.applicationDeadline)
       );
-    }
-  
-    async createActivitySuggestion() {
-      if ((this.$refs.form as Vue & { validate: () => boolean }).validate()) {
-        try {
-          const result =
-            await RemoteServices.createActivitySuggestion(
-                this.editActivitySuggestion.institution?.id ?? 0,
-                this.editActivitySuggestion,
-            )
-          this.$emit('save-activitySuggestion', result);
-        } catch (error) {
-          await this.$store.dispatch('error', error);
-        }
-      }
     }
   }
   </script>

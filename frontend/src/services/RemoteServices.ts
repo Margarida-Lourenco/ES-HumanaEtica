@@ -825,17 +825,6 @@ export default class RemoteServices {
       });
   }
 
-  static async createActivitySuggestion(institutionId: number, activitySuggestion: ActivitySuggestion) {
-    return httpClient
-      .put(`/activitySuggestions/institution/${institutionId}`, activitySuggestion)
-      .then((response) => {
-        return new ActivitySuggestion(response.data);
-      })
-      .catch(async (error) => {
-        throw Error(await this.errorMessage(error));
-      });
-  }
-
   // Error
 
   static async errorMessage(error: any): Promise<string> {
