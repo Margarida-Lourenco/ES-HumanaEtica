@@ -13,7 +13,7 @@ export default class Activity {
   endingDate!: string;
   participantsNumberLimit!: number;
   state!: string;
-  institution!: Institution;
+  institutionName!: string;
   volunteer!: Volunteer;
   
   formattedEndingDate!: string;
@@ -26,7 +26,7 @@ export default class Activity {
       this.name = jsonObj.name;
       this.region = jsonObj.region;
       this.participantsNumberLimit = jsonObj.participantsNumberLimit;
-      this.institution = jsonObj.institution;
+      this.institutionName = jsonObj.institutionName;
       this.volunteer = jsonObj.volunteer;
       this.state = jsonObj.state;
       this.creationDate = ISOtoString(jsonObj.creationDate);

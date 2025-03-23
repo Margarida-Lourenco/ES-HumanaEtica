@@ -35,8 +35,7 @@ public class ActivitySuggestionDto {
         setParticipantsNumberLimit(activitySuggestion.getParticipantsNumberLimit());
         setState(activitySuggestion.getState().name());
         setInstitutionId(activitySuggestion.getInstitution().getId());
-        Institution institution = activitySuggestion.getInstitution();
-        this.institutionName = institution.getName();
+        setInstitutionName(activitySuggestion.getInstitution().getName());
         setVolunteerId(activitySuggestion.getVolunteer().getId());
     }
 
@@ -134,6 +133,14 @@ public class ActivitySuggestionDto {
 
     public void setVolunteerId(Integer volunteerId) {
         this.volunteerId = volunteerId;
+    }
+
+    public String getInstitutionName() {
+        return institutionName;
+    }
+
+    public void setInstitutionName(String institutionName) {
+        this.institutionName = institutionName;
     }
 
     @Override
