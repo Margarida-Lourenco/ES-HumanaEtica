@@ -28,6 +28,7 @@
     <activitySuggestion-dialog
       v-if="currentActivitySuggestion && editActivitySuggestionDialog"
       v-model="editActivitySuggestionDialog"
+      :institutions="institutions"
       v-on:close-activitySuggestion-dialog="onCloseActivitySuggestionDialog"
     />
   </v-card>
@@ -38,7 +39,7 @@ import { Component, Vue } from 'vue-property-decorator';
 import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
 import Volunteer from '@/models/volunteer/Volunteer';
 import ActivitySuggestionDialog from './ActivitySuggestionDialog.vue';
-// import { show } from 'cli-cursor';
+import Institution from '@/models/institution/Institution';
 import RemoteServices from '@/services/RemoteServices';
 
 
@@ -50,6 +51,7 @@ import RemoteServices from '@/services/RemoteServices';
 export default class VolunteerActivitySuggestionsView extends Vue {
   activitySuggestions: ActivitySuggestion[] = []; 
   volunteer: Volunteer = new Volunteer();
+  institutions: Institution[] = [];
   search: string = '';
   currentActivitySuggestion: ActivitySuggestion | null = null;
   editActivitySuggestionDialog: boolean = false;
@@ -123,7 +125,7 @@ export default class VolunteerActivitySuggestionsView extends Vue {
       this.activitySuggestions = await RemoteServices.getActivitySuggestionsVolunteer(
         userId ?? 0,
       );
-      console.log(this.activitySuggestions);
+      this.institutions = await RemoteServices.getInstitutions();
     } catch (error) {
       await this.$store.dispatch('error', error);
     }

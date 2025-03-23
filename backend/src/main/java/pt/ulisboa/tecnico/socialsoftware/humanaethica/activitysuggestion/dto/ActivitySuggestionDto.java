@@ -157,6 +157,7 @@ public class ActivitySuggestionDto {
                 ", participantsNumberLimit=" + participantsNumberLimit +
                 ", state='" + state + '\'' +
                 ", institutionName='" + institutionName + '\'' +
+                ", institutionId='" + institutionId + '\'' +
                 '}';
     }
 }
