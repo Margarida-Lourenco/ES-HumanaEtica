@@ -125,6 +125,9 @@ export default class VolunteerProfileView extends Vue {
         this.shortBio = this.currentVolunteerProfile?.shortBio || '';
         this.totalEnrollments = this.currentVolunteerProfile?.numTotalEnrollments || 0; 
       }
+      else{
+        this.hasVolunteerProfile = false;
+      }
       //this.participations = await RemoteServices.getSelectedParticipations(this.userId);
       // TODO
     } catch (error) {
