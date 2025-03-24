@@ -11,6 +11,8 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.profile.repository.Volunte
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.domain.Volunteer;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.user.repository.UserRepository;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 import static pt.ulisboa.tecnico.socialsoftware.humanaethica.exceptions.ErrorMessage.*;
@@ -22,6 +24,14 @@ public class VolunteerProfileService {
 
     @Autowired
     private VolunteerProfileRepository volunteerProfileRepository;
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public List<VolunteerProfileDto> getVolunteerProfiles() {
+        return volunteerProfileRepository.findAll().stream()
+                .map(VolunteerProfile-> new VolunteerProfileDto(VolunteerProfile))
+                .sorted(Comparator.comparing(VolunteerProfileDto::getId))
+                .toList();
+    }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Optional<VolunteerProfileDto> getVolunteerProfile(Integer userId) {

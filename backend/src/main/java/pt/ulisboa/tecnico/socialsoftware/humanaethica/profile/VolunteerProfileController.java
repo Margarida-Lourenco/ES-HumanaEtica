@@ -9,12 +9,18 @@ import pt.ulisboa.tecnico.socialsoftware.humanaethica.auth.domain.AuthUser;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.profile.dto.VolunteerProfileDto;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.Optional;
 
 @RestController()
 public class VolunteerProfileController {
     @Autowired
     VolunteerProfileService volunteerProfileService;
+
+    @GetMapping()
+    public List<VolunteerProfileDto> getVolunteerProfiles(Principal principal) {
+        return volunteerProfileService.getVolunteerProfiles();
+    }
 
     @GetMapping("/profile/volunteer/{volunteerId}")
     public Optional<VolunteerProfileDto> getVolunteerProfile(@PathVariable Integer volunteerId) {
