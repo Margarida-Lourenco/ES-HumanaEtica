@@ -1,15 +1,18 @@
 <template>
   <div class="container">
     <!-- TODO: Add creation button here (only if there is no profile) -->
-    <div>
-      <h1>Volunteer: SHOW VOLUNTEER NAME HERE</h1>
+    <v-btn v-if="!hasVolunteerProfile" color="primary" dark @click="newVolunteerProfile" data-cy="newVolunteerProfile"
+      >Create My Profile </v-btn
+    >
+    <div v-if="hasVolunteerProfile">
+      <h1>Volunteer: {{ volunteerName }}</h1>
       <div class="text-description">
-        <p><strong>Short Bio: </strong> SHOW SHORT BIO HERE</p>
+        <p><strong>Short Bio: </strong> {{ shortBio }}</p>
       </div>
       <div class="stats-container">
         <div class="items">
           <div ref="volunteerId" class="icon-wrapper">
-            <span>42</span>
+            <span>{{ totalEnrollments }}</span>
           </div>
           <div class="project-name">
             <p>Total Enrollments</p>
@@ -62,6 +65,7 @@ import { Component, Vue } from 'vue-property-decorator';
 import RemoteServices from "@/services/RemoteServices";
 import Participation from "@/models/participation/Participation";
 import Activity from "@/models/activity/Activity";
+import VolunteerProfile from "@/models/profile/VolunteerProfile";
 
 @Component({
   components: {
@@ -69,10 +73,16 @@ import Activity from "@/models/activity/Activity";
 })
 export default class VolunteerProfileView extends Vue {
   userId: number = 0;
+  volunteerName: string = '';
+  //participations: Participation[] = [];
+  shortBio: string = '';  
+  totalEnrollments: number = 0;
 
   activities: Activity[] = [];
 
   search: string = '';
+  currentVolunteerProfile: VolunteerProfile | null = null;
+  hasVolunteerProfile: boolean = true;
   headers: object = [
     {
       text: 'Activity Name',
@@ -106,7 +116,16 @@ export default class VolunteerProfileView extends Vue {
     try {
       this.userId = Number(this.$route.params.id);
       this.activities = await RemoteServices.getActivities();
-
+      this.currentVolunteerProfile = this.$store.getters.getVolunteerProfile;
+      
+      if (this.currentVolunteerProfile != null && this.currentVolunteerProfile.volunteer.id == this.userId) {
+        this.currentVolunteerProfile = await RemoteServices.getVolunteerProfile(this.userId);
+        this.hasVolunteerProfile = this.currentVolunteerProfile !== null;
+        this.volunteerName = this.currentVolunteerProfile?.volunteer.name || '';
+        this.shortBio = this.currentVolunteerProfile?.shortBio || '';
+        this.totalEnrollments = this.currentVolunteerProfile?.numTotalEnrollments || 0; 
+      }
+      //this.participations = await RemoteServices.getSelectedParticipations(this.userId);
       // TODO
     } catch (error) {
       await this.$store.dispatch('error', error);
@@ -138,6 +157,11 @@ export default class VolunteerProfileView extends Vue {
     const emptyStars = '☆'.repeat(Math.floor(5 - rating));
     return `${fullStars}${emptyStars} ${rating}/5`;
   }
+
+  newVolunteerProfile() {
+    this.currentVolunteerProfile = new VolunteerProfile();
+  } 
+
 }
 </script>
 

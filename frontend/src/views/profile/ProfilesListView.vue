@@ -31,7 +31,7 @@
       </v-data-table>
     </v-card>
     <!-- Institution Profiles -->
-    <v-card class="table">
+    <!-- <v-card class="table">
       <v-card-title>
         <h2>Institution Profiles</h2>
       </v-card-title>
@@ -57,19 +57,20 @@
           </v-card-title>
         </template>
       </v-data-table>
-    </v-card>
+    </v-card> -->
   </div>
 </template>
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 import { ISOtoString } from "../../services/ConvertDateService";
+import VolunteerProfile from "@/models/profile/VolunteerProfile";
 
 @Component({
   methods: { ISOtoString }
 })
 export default class ProfilesListView extends Vue {
-  //volunteerProfiles: VolunteerProfile[] = []; // TODO: this is the object that will be used to fill in the table
+  volunteerProfiles: VolunteerProfile[] = []; // TODO: this is the object that will be used to fill in the table
   //institutionProfiles: InstitutionProfile[] = []; // TODO: this is the object that will be used to fill in the table
 
   search: string = '';

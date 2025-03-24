@@ -5,6 +5,7 @@ import TokenAuthUser from '@/models/user/TokenAuthUser';
 import AuthUser from '@/models/user/AuthUser';
 import RegisterUser from '@/models/user/RegisterUser';
 import Activity from '@/models/activity/Activity';
+import VolunteerProfile from '@/models/profile/VolunteerProfile';
 
 interface State {
   token: string;
@@ -15,6 +16,7 @@ interface State {
   notificationMessageList: string[];
   loading: boolean;
   activity: Activity | null;
+  volunteerProfile: VolunteerProfile | null;
 }
 
 const state: State = {
@@ -25,7 +27,8 @@ const state: State = {
   notification: false,
   notificationMessageList: [],
   loading: false,
-  activity: null
+  activity: null,
+  volunteerProfile: null
 };
 
 Vue.use(Vuex);
@@ -177,6 +180,9 @@ export default new Vuex.Store({
     },
     getActivity(state: State): Activity | null {
       return state.activity;
+    },
+    getVolunteerProfile(state: State): VolunteerProfile | null {
+      return state.volunteerProfile; 
     }
   },
 });
