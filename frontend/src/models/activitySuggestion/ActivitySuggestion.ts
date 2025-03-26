@@ -1,8 +1,7 @@
 import { ISOtoString } from '@/services/ConvertDateService';
-import Institution from '@/models/institution/Institution';
 import Volunteer from '@/models/volunteer/Volunteer';
 
-export default class Activity {
+export default class ActivitySuggestion {
   id: number | null = null;
   name!: string;
   description!: string;
@@ -21,7 +20,7 @@ export default class Activity {
   formattedStartingDate!: string;
   formattedApplicationDeadline!: string;
 
-  constructor(jsonObj?: Activity) {
+  constructor(jsonObj?: ActivitySuggestion) {
     if (jsonObj) {
       this.id = jsonObj.id;
       this.name = jsonObj.name;
