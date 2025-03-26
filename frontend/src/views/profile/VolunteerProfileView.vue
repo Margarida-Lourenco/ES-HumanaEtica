@@ -1,6 +1,9 @@
 <template>
   <div class="container">
     <!-- TODO: Add creation button here (only if there is no profile) -->
+    <p v-if="!hasVolunteerProfile" style="color: rgb(112, 128, 144); margin-top: 50px;">
+        You haven't created your profile yet! Please create your profile to get started.
+    </p>
     <v-btn v-if="!hasVolunteerProfile" color="primary" dark @click="newVolunteerProfile" data-cy="newVolunteerProfile"
       >Create My Profile </v-btn
     >
@@ -23,7 +26,7 @@
 
       <div>
         <h2>Selected Participations</h2>
-        <div>
+        <div v-if="atLeastOneParticipation">
           <v-card class="table">
             <v-data-table
               :headers="headers"
@@ -55,6 +58,9 @@
             </v-data-table>
           </v-card>
         </div>
+        <div v-else style="color: rgb(112, 128, 144); margin-top: 50px;">
+          <p>You haven't selected any participations yet!</p>
+        </div>
       </div>
     </div>
   </div>
@@ -74,9 +80,10 @@ import VolunteerProfile from "@/models/profile/VolunteerProfile";
 export default class VolunteerProfileView extends Vue {
   userId: number = 0;
   volunteerName: string = '';
-  //participations: Participation[] = [];
+  selectedParticipations: Participation[] = [];
   shortBio: string = '';  
   totalEnrollments: number = 0;
+  atLeastOneParticipation: boolean = false;
 
   activities: Activity[] = [];
 
@@ -124,12 +131,13 @@ export default class VolunteerProfileView extends Vue {
         this.volunteerName = this.currentVolunteerProfile?.volunteer.name || '';
         this.shortBio = this.currentVolunteerProfile?.shortBio || '';
         this.totalEnrollments = this.currentVolunteerProfile?.numTotalEnrollments || 0; 
+        if (this.currentVolunteerProfile?.selectedParticipations) {
+          this.atLeastOneParticipation = this.currentVolunteerProfile.selectedParticipations.length > 0;
+        }
       }
       else{
         this.hasVolunteerProfile = false;
-      }
-      //this.participations = await RemoteServices.getSelectedParticipations(this.userId);
-      // TODO
+      } 
     } catch (error) {
       await this.$store.dispatch('error', error);
     }

@@ -24,8 +24,8 @@ export default class VolunteerProfile {
       this.numTotalAssessments = jsonObj.numTotalAssessments;
       this.averageRating = jsonObj.averageRating;
       this.volunteer = jsonObj.volunteer;
-      this.selectedParticipations = jsonObj.selectedParticipations.map((selectedParticipations: Participation) => {
-        return new Participation(selectedParticipations)}); 
+      this.selectedParticipations = jsonObj.selectedParticipations.map((selectedParticipation: Participation) => {
+        return new Participation(selectedParticipation)}); 
     }
   }
 }
