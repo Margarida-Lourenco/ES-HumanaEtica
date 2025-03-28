@@ -7,6 +7,7 @@
       disable-pagination
       :hide-default-footer="true"
       :mobile-breakpoint="0"
+      data-cy="InstitutionActivitySuggestionsTable"
     >
       <template v-slot:item.institutionName="{ item }">
         {{ institutionName() }}
@@ -28,13 +29,17 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 import Institution from '@/models/institution/Institution';
+import RemoteServices from '@/services/RemoteServices';
+import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
+import Volunteer from '@/models/volunteer/Volunteer';
+import ActivitySuggestionDialog from './ActivitySuggestionDialog.vue';
 
 @Component({
   components: {
   },
 })
-export default class VolunteerActivitySuggestionsView extends Vue {
-  //activitySuggestions: ActivitySuggestion[] = []; // TODO: this is the object that will be used to fill in the table
+export default class InstitutionActivitySuggestionsView extends Vue {
+  activitySuggestions: ActivitySuggestion[] = [];
   institution: Institution = new Institution();
   search: string = '';
   headers: object = [
@@ -98,12 +103,22 @@ export default class VolunteerActivitySuggestionsView extends Vue {
       align: 'left',
       width: '5%',
     }
+    {
+      text: 'Action',
+      value: 'action',
+      align: 'left',
+      width: '5%',
+    }
   ];
 
   async created() {
     await this.$store.dispatch('loading');
     try {
-      // TODO
+      let userId = this.$store.getters.getUser.id;
+      this.institution = await RemoteServices.getInstitution(userId);
+      let institutionId = this.institution.id;
+      this.activitySuggestions = await RemoteServices.getActivitySuggestions(institutionId ?? 0);
+
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
