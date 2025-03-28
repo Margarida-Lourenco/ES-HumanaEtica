@@ -16,7 +16,7 @@
               <v-col cols="12" sm="6" md="4">
                 <v-text-field
                   label="*Name"
-                  :rules="[(v) => !!v || 'Activity SUggestion name is required']"
+                  :rules="[(v) => !!v || 'Activity Suggestion name is required']"
                   required
                   v-model="editActivitySuggestion.name"
                   data-cy="nameInput"
@@ -104,7 +104,7 @@
             v-if="canSave"
             color="blue-darken-1"
             variant="text"
-            @click="$emit('close-activitySuggestion-dialog')" 
+            @click="createSuggestion"
           >
             Create
           </v-btn>
@@ -120,6 +120,7 @@
   import 'vue-ctk-date-time-picker/dist/vue-ctk-date-time-picker.css';
   import { ISOtoString } from '@/services/ConvertDateService';
   import Institution from '@/models/institution/Institution';
+  import RemoteServices from '@/services/RemoteServices';
   
   Vue.component('VueCtkDateTimePicker', VueCtkDateTimePicker);
   @Component({
@@ -129,7 +130,7 @@
     @Model('dialog', Boolean) dialog!: boolean;
     @Prop({ type: ActivitySuggestion, required: true }) readonly activitySuggestion!: ActivitySuggestion;
     @Prop({ required: true }) institutions!: Institution[];
-  
+    
     editActivitySuggestion: ActivitySuggestion = new ActivitySuggestion();
   
     // cypressCondition: boolean = false;
@@ -157,7 +158,28 @@
           !!this.editActivitySuggestion.applicationDeadline)
       );
     }
+
+    async createSuggestion() {
+        if (
+          this.editActivitySuggestion.institutionId !== null &&
+          (this.$refs.form as Vue & { validate: () => boolean }).validate()
+        ) {
+          try {
+
+            let result;
+            if (this.canSave) {
+              //console.log(this.editActivitySuggestion);
+              result = await RemoteServices.createSuggestion(this.editActivitySuggestion.institutionId,this.editActivitySuggestion);
+            this.$emit('create-activitySuggestion', result);
+
+            }
+          } catch (error) {
+            await this.$store.dispatch('error', error);
+          }
+        }
+    }
   }
+  
   </script>
   
   <style scoped lang="scss"></style>

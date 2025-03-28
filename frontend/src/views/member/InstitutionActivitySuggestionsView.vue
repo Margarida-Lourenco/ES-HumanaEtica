@@ -102,7 +102,7 @@ export default class InstitutionActivitySuggestionsView extends Vue {
       value: 'state',
       align: 'left',
       width: '5%',
-    }
+    },
     {
       text: 'Action',
       value: 'action',
