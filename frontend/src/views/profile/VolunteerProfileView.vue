@@ -1,6 +1,5 @@
 <template>
   <div class="container">
-    <!-- TODO: Add creation button here (only if there is no profile) -->
     <p v-if="!hasVolunteerProfile" style="color: rgb(112, 128, 144); margin-top: 50px;">
         You haven't created your profile yet! Please create your profile to get started.
     </p>
@@ -21,9 +20,7 @@
             <p>Total Enrollments</p>
           </div>
         </div>
-        <!-- TODO: Change 42 above and add other fields here -->
       </div>
-
       <div>
         <h2>Selected Participations</h2>
         <div v-if="atLeastOneParticipation">
@@ -63,6 +60,11 @@
         </div>
       </div>
     </div>
+    <volunteerProfile-dialog
+    v-if="currentVolunteerProfile && editVolunteerProfileDialog"
+    v-model="editVolunteerProfileDialog"
+    v-on:close-volunteerProfile-dialog="onCloseVolunteerProfileDialog"
+  ></volunteerProfile-dialog>
   </div>
 </template>
 
@@ -72,9 +74,11 @@ import RemoteServices from "@/services/RemoteServices";
 import Participation from "@/models/participation/Participation";
 import Activity from "@/models/activity/Activity";
 import VolunteerProfile from "@/models/profile/VolunteerProfile";
+import VolunteerProfileDialog from "@/views/profile/VolunteerProfileDialog.vue";
 
 @Component({
   components: {
+    'volunteerProfile-dialog': VolunteerProfileDialog,
   }
 })
 export default class VolunteerProfileView extends Vue {
@@ -90,6 +94,7 @@ export default class VolunteerProfileView extends Vue {
   search: string = '';
   currentVolunteerProfile: VolunteerProfile | null = null;
   hasVolunteerProfile: boolean = true;
+  editVolunteerProfileDialog: boolean = false;
   headers: object = [
     {
       text: 'Activity Name',
@@ -171,7 +176,18 @@ export default class VolunteerProfileView extends Vue {
 
   newVolunteerProfile() {
     this.currentVolunteerProfile = new VolunteerProfile();
+    this.editVolunteerProfileDialog = true;
   } 
+
+  onSaveVolunteerProfile(volunteerProfile: VolunteerProfile) {
+    this.currentVolunteerProfile = volunteerProfile;
+    this.editVolunteerProfileDialog = false;
+  }
+
+  onCloseVolunteerProfileDialog() {
+    this.currentVolunteerProfile = null;
+    this.editVolunteerProfileDialog = false;
+  }
 
 }
 </script>
