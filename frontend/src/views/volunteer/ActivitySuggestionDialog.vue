@@ -170,7 +170,7 @@
             if (this.canSave) {
               //console.log(this.editActivitySuggestion);
               result = await RemoteServices.createSuggestion(this.editActivitySuggestion.institutionId,this.editActivitySuggestion);
-            this.$emit('create-activitySuggestion', result);
+            this.$emit('close-activitySuggestion-dialog');
 
             }
           } catch (error) {
