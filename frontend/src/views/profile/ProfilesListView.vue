@@ -18,6 +18,11 @@
         <template v-slot:item.volunteer.lastAccess="{ item }">
           {{ ISOtoString(item.volunteer.lastAccess) }}
         </template>
+        <template v-slot:item.actions="{ item }">
+          <v-btn color="primary" @click="viewProfile(item.volunteer)">
+            Ver Perfil
+          </v-btn>
+        </template>
         <template v-slot:top>
           <v-card-title>
             <v-text-field
@@ -142,7 +147,17 @@ export default class ProfilesListView extends Vue {
     }
     await this.$store.dispatch('clearLoading');
   }
+
+  viewProfile(volunteer: VolunteerProfile) {
+    this.$store.dispatch("setVolunteerProfile", volunteer); // Armazena no Vuex
+    if (volunteer.id !== null) {
+      this.$router.push({ name: "VolunteerProfile", params: { id: String(volunteer.id) } }); // Converte id para string
+    } else {
+      console.error("Erro: ID do voluntário é nulo");
+    }
+  }
 }
+
 </script>
 
 <style lang="scss" scoped></style>
