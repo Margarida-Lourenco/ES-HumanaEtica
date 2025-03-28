@@ -90,6 +90,10 @@ export default new Vuex.Store({
     setActivity(state: State, activity: Activity) {
       localStorage.setItem('activity', JSON.stringify(activity));
       state.activity = activity;
+    },
+    setVolunteerProfile(state: State, profile: VolunteerProfile) {
+      state.volunteerProfile = profile;
+      localStorage.setItem('volunteerProfile', JSON.stringify(profile));
     }
   },
   actions: {
@@ -138,6 +142,9 @@ export default new Vuex.Store({
     },
     async setActivity({ commit }, activity: Activity) {
       commit('setActivity', activity);
+    },
+    async setVolunteerProfile({ commit }, profile: VolunteerProfile) {
+      commit('setVolunteerProfile', profile);
     }
   },
   getters: {
