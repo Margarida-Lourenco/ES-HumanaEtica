@@ -58,7 +58,8 @@
         v-if= "canSave"
           color="blue-darken-1"
           variant="text"
-          @click="$emit('close-volunteerProfile-dialog')"
+          @click="createVolunteerProfile"
+          data-cy="createButton"
         >
           Create 
         </v-btn>
@@ -128,12 +129,6 @@ export default class VolunteerProfileDialog extends Vue {
     this.editVolunteerProfile = new VolunteerProfile(this.volunteerProfile);
   }
 
-  isNumberValid(value: any) {
-    if (!/^\d+$/.test(value)) return false;
-    const parsedValue = parseInt(value);
-    return parsedValue >= 0;
-  }
-
   get canSave(): boolean {
     return (
       this.cypressCondition ||
@@ -149,6 +144,7 @@ export default class VolunteerProfileDialog extends Vue {
         if (this.canSave) {
           result = await RemoteServices.createVolunteerProfile(
           this.editVolunteerProfile)
+          this.$emit('save-volunteerProfile', result);
           this.$emit('close-volunteerProfile-dialog');
         }
       } catch (error) {

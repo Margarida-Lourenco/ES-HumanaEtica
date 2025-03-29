@@ -10,16 +10,16 @@
     >
 
     <div v-if="hasVolunteerProfile">
-      <h1>Volunteer: {{ volunteerName }}</h1>
+      <h1>Volunteer: {{ currentVolunteerProfile?.volunteer.name }} </h1>
       <div class="text-description">
-        <p><strong>Short Bio: </strong> {{ shortBio }}</p>
+        <p><strong>Short Bio: </strong> {{ currentVolunteerProfile?.shortBio }}</p>
       </div>
 
       <div class="grid-container">
         <div class="stats-container">
           <div class="items">
             <div ref="volunteerId" class="icon-wrapper">
-              <span>{{ totalEnrollments }}</span>
+              <span>{{ currentVolunteerProfile?.numTotalEnrollments }}</span>
             </div>
             <div class="project-name">
               <p>Total Enrollments</p>
@@ -29,7 +29,7 @@
         <div class="stats-container">
           <div class="items">
             <div ref="volunteerId" class="icon-wrapper">
-              <span>{{ totalParticipations }}</span>
+              <span>{{ currentVolunteerProfile?.numTotalParticipations }}</span>
             </div>
             <div class="project-name">
               <p>Total Participations</p>
@@ -39,7 +39,7 @@
         <div class="stats-container">
           <div class="items">
             <div ref="volunteerId" class="icon-wrapper">
-              <span>{{ totalAssessments }}</span>
+              <span>{{ currentVolunteerProfile?.numTotalAssessments }}</span>
             </div>
             <div class="project-name">
               <p>Total Assessments</p>
@@ -50,7 +50,7 @@
       <div class="stats-container">
         <div class="items">
           <div ref="volunteerId" class="icon-wrapper">
-            <span>{{ averageRating }}</span>
+            <span>{{ currentVolunteerProfile?.averageRating }}</span>
           </div>
           <div class="project-name">
             <p>Average Rating</p>
@@ -120,13 +120,6 @@ import VolunteerProfileDialog from "@/views/profile/VolunteerProfileDialog.vue";
 export default class VolunteerProfileView extends Vue {
   hasVolunteerProfile: boolean = true;
   atLeastOneParticipation: boolean = false;
-
-  volunteerName: string = '';
-  shortBio: string = '';  
-  totalEnrollments: number = 0;
-  totalParticipations: number = 0;
-  totalAssessments: number = 0;
-  averageRating: number = 0;
   selectedParticipations: Participation[] = [];
   activities: Activity[] = [];
 
@@ -165,22 +158,15 @@ export default class VolunteerProfileView extends Vue {
 
     try {
       let userId = this.$store.getters.getUser.id;
-      this.currentVolunteerProfile = this.$store.getters.getVolunteerProfile;
       this.activities = await RemoteServices.getActivities();
+      this.currentVolunteerProfile = await RemoteServices.getVolunteerProfile(userId);
       
-      if (this.currentVolunteerProfile != null && this.currentVolunteerProfile.volunteer.id == userId) {
-        //this.currentVolunteerProfile = await RemoteServices.getVolunteerProfile(userId);
-        
-        this.volunteerName = this.currentVolunteerProfile?.volunteer.name || '';
-        this.shortBio = this.currentVolunteerProfile?.shortBio || '';
-        this.totalEnrollments = this.currentVolunteerProfile?.numTotalEnrollments || 0; 
-        this.totalParticipations = this.currentVolunteerProfile?.numTotalParticipations || 0;
-        this.totalAssessments = this.currentVolunteerProfile?.numTotalAssessments || 0;
-        this.averageRating = this.currentVolunteerProfile?.averageRating || 0;
+      if (this.currentVolunteerProfile != null) {
         
         if (this.currentVolunteerProfile?.selectedParticipations) {
           this.atLeastOneParticipation = this.currentVolunteerProfile.selectedParticipations.length > 0;
-        } 
+        }
+
       }
       else{
         this.hasVolunteerProfile = false;
