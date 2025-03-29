@@ -105,6 +105,7 @@
             color="blue-darken-1"
             variant="text"
             @click="createSuggestion"
+            data-cy="createButton"
           >
             Create
           </v-btn>
@@ -165,12 +166,10 @@
           (this.$refs.form as Vue & { validate: () => boolean }).validate()
         ) {
           try {
-
             let result;
             if (this.canSave) {
-              //console.log(this.editActivitySuggestion);
               result = await RemoteServices.createSuggestion(this.editActivitySuggestion.institutionId,this.editActivitySuggestion);
-            this.$emit('close-activitySuggestion-dialog');
+            this.$emit('save-activity-suggestion', result);
 
             }
           } catch (error) {

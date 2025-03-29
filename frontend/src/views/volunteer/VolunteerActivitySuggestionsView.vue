@@ -29,6 +29,7 @@
       v-if="currentActivitySuggestion && editActivitySuggestionDialog"
       v-model="editActivitySuggestionDialog"
       :institutions="institutions"
+      v-on:save-activity-suggestion="onSaveActivitySuggestion"
       v-on:close-activitySuggestion-dialog="onCloseActivitySuggestionDialog"
     />
   </v-card>
@@ -142,9 +143,12 @@ export default class VolunteerActivitySuggestionsView extends Vue {
     this.editActivitySuggestionDialog = false;
   }
 
-  onSaveActivitySuggestion() {
-    this.editActivitySuggestionDialog = false;
+  onSaveActivitySuggestion(activitySuggestion: ActivitySuggestion) {
+    console.log(this.currentActivitySuggestion)
+    this.activitySuggestions.unshift(activitySuggestion);
+
     this.currentActivitySuggestion = null;
+    this.editActivitySuggestionDialog = false;
   }
 }
 </script>
