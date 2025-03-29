@@ -1,0 +1,72 @@
+
+describe('ActivitySuggestion', () => {
+    beforeEach(() => {
+        cy.deleteAllButArs();
+        cy.createDemoEntities();
+        cy.createDatabaseInfoForActivitySuggestions();
+    });
+    afterEach(() => {
+        cy.deleteAllButArs(); //add everything that needs to be deleted that was added
+    });
+    it('create activity suggestions', () => {
+        const NAME = 'Elderly Assistance';
+        const REGION = 'Lisbon';
+        const NUMBER = '3';
+        const DESCRIPTION = 'Play card games with elderly over 80';
+        const INSTITUTION = 'DEMO INSTITUTION'
+        cy.demoVolunteerLogin();
+        // intercept requests
+        cy.intercept('GET', '/activitySuggestions/volunteer/3').as('getVolunteer');
+        cy.intercept('GET', '/institutions').as('getInstitution');
+        // go to volunteer activity Suggestions view
+        cy.get('[data-cy="volunteerActivitySuggestions"]').click();
+        // check request was done
+        cy.wait('@getVolunteer');
+        cy.wait('@getInstitution');
+        // check there are already two suggestions
+        cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 2)
+        // intercept create activity request and inject date values in the request body
+        cy.intercept('POST', 'activitySuggestions/institution/1', (req) => {
+            req.body = {
+            applicationDeadline: '2026-01-13T12:00:00+00:00',
+            startingDate: '2026-02-20T12:00:00+00:00',
+            endingDate: '2026-02-21T12:00:00+00:00'
+            };
+        }).as('register');
+        // click to open the dialog
+        cy.get('[data-cy="newActivitySuggestion"]').click();
+        // fill form
+        cy.get('[data-cy="nameInput"]').type(NAME);
+        cy.get('[data-cy="regionInput"]').type(REGION);
+        cy.get('[data-cy="participantsNumberInput"]').type(NUMBER);
+        // selecionar instituição
+        cy.get('[data-cy="institutionSelect"]').click(); 
+        cy.get('.v-list-item') 
+            .contains('DEMO INSTITUTION') 
+            .click(); 
+        cy.get('[data-cy="descriptionInput"]').type(DESCRIPTION);
+        cy.get('#applicationDeadlineInput-input').click();
+        cy.selectDateTimePickerDateMultiple();
+        cy.get('#startingDateInput-input').click();
+        cy.selectDateTimePickerDateMultiple();
+          cy.get('#endingDateInput-input').click();
+        cy.selectDateTimePickerDateMultiple();
+        cy.get('[data-cy="createButton"]').click();
+        // check request was done
+        cy.wait('@register')
+
+        // check if activity suggestion was created
+        cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 3)
+        
+        cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
+        .eq(0).children().eq(0).should('contain', NAME)
+        cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
+        .eq(0).children().eq(1).should('contain', INSTITUTION)
+        cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
+        .eq(0).children().eq(4).should('contain', NUMBER)
+
+        cy.logout();
+    });
+});

@@ -1,3 +1,4 @@
+
 const credentials = {
   user: Cypress.env('psql_db_username'),
   host: Cypress.env('psql_db_host'),
@@ -5,7 +6,6 @@ const credentials = {
   password: Cypress.env('psql_db_password'),
   port: Cypress.env('psql_db_port'),
 };
-
 const INSTITUTION_COLUMNS = "institutions (id, active, confirmation_token, creation_date, email, name, nif, token_generation_date)";
 const USER_COLUMNS = "users (user_type, id, creation_date, name, role, state, institution_id)";
 const AUTH_USERS_COLUMNS = "auth_users (auth_type, id, active, email, username, user_id)";
@@ -14,18 +14,20 @@ const ENROLLMENT_COLUMNS = "enrollment (id, enrollment_date_time, motivation, ac
 const PARTICIPATION_COLUMNS = "participation (id, acceptance_date, member_rating, activity_id, volunteer_id)"
 const ASSESSMENT_COLUMNS = "assessment (id, review, review_date, institution_id, volunteer_id)";
 const REPORT_COLUMNS = "report (id, justification, activity_id, volunteer_id)";
-
-
+const ACTIVITY_SUGGESTION_COLUMNS = "activity_suggestion (id, application_deadline, creation_date, description, ending_date, name, participants_number_limit, region, starting_date, state, institution_id, volunteer_id)";
 const now = new Date();
 const tomorrow = new Date(now);
 tomorrow.setDate(now.getDate() + 1);
 const dayAfterTomorrow = new Date(now);
 dayAfterTomorrow.setDate(now.getDate() + 2);
+const inEightDays = new Date(now);
+inEightDays.setDate(now.getDate() + 8);
+const inNineDays = new Date(now);
+inNineDays.setDate(now.getDate() + 9);
 const yesterday = new Date(now);
 yesterday.setDate(now.getDate() - 1);
 const dayBeforeYesterday = new Date(now);
 dayBeforeYesterday.setDate(now.getDate() - 2);
-
 Cypress.Commands.add('deleteAllButArs', () => {
   cy.task('queryDatabase', {
     query: "DELETE FROM ASSESSMENT",
@@ -48,6 +50,10 @@ Cypress.Commands.add('deleteAllButArs', () => {
     credentials: credentials,
   })
   cy.task('queryDatabase', {
+    query: "DELETE FROM ACTIVITY_SUGGESTION",
+    credentials: credentials,
+  });
+  cy.task('queryDatabase', {
     query: "DELETE FROM AUTH_USERS WHERE NOT (username = 'ars')",
     credentials: credentials,
   });
@@ -60,7 +66,6 @@ Cypress.Commands.add('deleteAllButArs', () => {
     credentials: credentials,
   });
 });
-
 Cypress.Commands.add('createDemoEntities', () => {
   cy.task('queryDatabase',  {
     query: "INSERT INTO " + INSTITUTION_COLUMNS + generateInstitutionTuple(1, "DEMO INSTITUTION", "000000000"),
@@ -83,7 +88,6 @@ Cypress.Commands.add('createDemoEntities', () => {
     credentials: credentials,
   })
 });
-
 Cypress.Commands.add('createDatabaseInfoForEnrollments', () => {
   cy.task('queryDatabase',  {
     query: "INSERT INTO " + ACTIVITY_COLUMNS + generateActivityTuple(1, "A1", "Enrollment is open",  tomorrow.toISOString(), tomorrow.toISOString(),
@@ -105,7 +109,6 @@ Cypress.Commands.add('createDatabaseInfoForEnrollments', () => {
     credentials: credentials,
   })
 });
-
 Cypress.Commands.add('createDatabaseInfoForReports', () => {
   cy.task('queryDatabase',  {
     query: "INSERT INTO " + ACTIVITY_COLUMNS + generateActivityTuple(1, "A1", "Enrollment is open",  tomorrow.toISOString(), tomorrow.toISOString(),
@@ -127,7 +130,6 @@ Cypress.Commands.add('createDatabaseInfoForReports', () => {
     credentials: credentials,
   })
 });
-
 Cypress.Commands.add('createDatabaseInfoForParticipations', () => {
   cy.task('queryDatabase',  {
     query: "INSERT INTO " + USER_COLUMNS + generateUserTuple(4, "VOLUNTEER","DEMO-VOLUNTEER-2", "VOLUNTEER", "NULL"),
@@ -180,7 +182,6 @@ Cypress.Commands.add('createDatabaseInfoForParticipations', () => {
     credentials: credentials,
   })
 });
-
 Cypress.Commands.add('createDatabaseInfoForAssessments', () => {
   cy.task('queryDatabase',  {
     query: "INSERT INTO " + INSTITUTION_COLUMNS + generateInstitutionTuple(2, "DEMO INSTITUTION-2", "000000002"),
@@ -245,14 +246,25 @@ Cypress.Commands.add('createDatabaseInfoForAssessments', () => {
     credentials: credentials,
   })
 });
-
 Cypress.Commands.add('createDatabaseInfoForVolunteerAssessments', () => {
   cy.task('queryDatabase',  {
     query: "INSERT INTO " + ASSESSMENT_COLUMNS + generateAssessmentTuple(1, "Muito bom!", 2, 3),
     credentials: credentials,
   })
 });
-
+Cypress.Commands.add('createDatabaseInfoForActivitySuggestions', () => {
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ACTIVITY_SUGGESTION_COLUMNS + generateActivitySuggestionTuple(1, "AS1", "This is the first activity suggestion",
+      now.toISOString(), inEightDays.toISOString(), inNineDays.toISOString(), 3, 1, 3),
+    credentials: credentials,
+  })
+  
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ACTIVITY_SUGGESTION_COLUMNS + generateActivitySuggestionTuple(2, "AS2", "This is the second activity suggestion",
+      now.toISOString(), inEightDays.toISOString(), inNineDays.toISOString(), 3, 1, 3),
+    credentials: credentials,
+  })
+});
 function generateAuthUserTuple(id, authType, username, userId) {
   return "VALUES ('"
     + authType + "', '"
@@ -260,7 +272,6 @@ function generateAuthUserTuple(id, authType, username, userId) {
     + username + "', '"
     + userId + "')"
 }
-
 function generateUserTuple(id, userType, name, role, institutionId) {
   return "VALUES ('"
     + userType + "', '"
@@ -269,14 +280,12 @@ function generateUserTuple(id, userType, name, role, institutionId) {
     + role + "', 'ACTIVE', "
     + institutionId + ")";
 }
-
 function generateInstitutionTuple(id, name, nif) {
   return "VALUES ('"
     + id + "', 't', 'abca428c09862e89', '2022-08-06 17:58:21.402146','demo_institution@mail.com', '" +
     name + "', '" +
     nif + "', '2024-02-06 17:58:21.402134')";
 }
-
 function generateActivityTuple(id, name, description, deadline, start, end, participants, institutionId) {
   return "VALUES ('"
     + id + "', '"
@@ -290,21 +299,31 @@ function generateActivityTuple(id, name, description, deadline, start, end, part
     + start + "', 'APPROVED', " +
     institutionId + ")";
 }
-
 function generateEnrollmentTuple(id, activityId, volunteerId) {
   return "VALUES ("
     + id + ", '2022-08-06 17:58:21.402146', 'sql-inserted-motivation', "
     + activityId + ", "
     + volunteerId + ")";
 }
-
 function generateParticipationTuple(id, activityId, volunteerId) {
   return "VALUES ("
     + id + ", '2024-02-06 18:51:37.595713', '5', " +
     activityId + ", " +
     volunteerId + ")";
 }
-
 function generateAssessmentTuple(id, review, institutionId, volunteerId) {
   return "VALUES (" + id + ", '" + review + "', '2024-02-07 18:51:37.595713', '" + institutionId + "', " + volunteerId + ")";
+}
+function generateActivitySuggestionTuple(id, name, description, deadline, start, end, participants, institutionId, volunteerId) {
+  return "VALUES ('"
+    + id + "', '"
+    + deadline +
+    "', '2022-08-06 17:58:21.402146', '" +
+    description + "', '"
+    + end + "', '"
+    + name + "', '" +
+    participants +
+    "', 'Lisbon',  '"
+    + start + "', 'IN_REVIEW', " +
+    institutionId + ", " + volunteerId + ")";
 }
