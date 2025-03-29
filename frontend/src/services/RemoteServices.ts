@@ -812,9 +812,7 @@ export default class RemoteServices {
 
   // Volunteer Profile Controller
 
-  static async createVolunteerProfile(
-    volunteerProfile: VolunteerProfile,
-  ) {
+  static async createVolunteerProfile(volunteerProfile: VolunteerProfile) {
     return httpClient
       .post(`/profile/volunteer`, volunteerProfile)
       .then((response) => {

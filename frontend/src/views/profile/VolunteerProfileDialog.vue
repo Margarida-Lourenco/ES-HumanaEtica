@@ -22,57 +22,25 @@
                 data-cy="shortBioInput"
               ></v-text-field>
             </v-col>
+            <!-- Tabela de Participações -->
             <v-col cols="12">
-              <v-text-field
-                label="*Number of Total Enrollments"
-                :rules="[
-                    (v) =>
-                      isNumberValid(v) ||
-                      'Number of total enrollments is required',
-                  ]"
-
-                required
-                v-model="editVolunteerProfile.numTotalEnrollments"
-                data-cy="numTotalEnrollmentsInput"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12">
-              <v-text-field
-                label="*Number of Total Participations"
-                :rules="[
-                    (v) =>
-                      isNumberValid(v) ||
-                      'Number of total participations is required',
-                  ]"
-                required
-                v-model="editVolunteerProfile.numTotalParticipations"
-                data-cy="numTotalParticipationsInput"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12">
-              <v-text-field
-                label="*Number of Total Assessments"
-                :rules="[
-                    (v) =>
-                      isNumberValid(v) ||
-                      'Number of total assessments is required',
-                  ]"
-                required
-                v-model="editVolunteerProfile.numTotalAssessments"
-                data-cy="numTotalAssessmentsInput"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-select
-                label="Participations"
-                v-model="editVolunteerProfile.selectedParticipations"
+              <h2>Selected Participations</h2>
+              <v-data-table
+                :headers="headers"
                 :items="participations"
-                multiple
-                return-object
-                item-text="completeName"
-                item-value="id"
-                required
-              />
+                dense
+                class="elevation-1"
+              >
+                <template v-slot:item="{ item }">
+                  <tr>
+                    <td>{{ item.activityName }}</td>
+                    <td>{{ item.institutionName }}</td>
+                    <td>{{ item.memberRating }}</td>
+                    <td>{{ item.memberReview }}</td>
+                    <td>{{ ISOtoString(item.acceptanceDate) }}</td>
+                  </tr>
+                </template>
+              </v-data-table>
             </v-col>
           </v-row>
         </v-form>
@@ -87,7 +55,7 @@
           Close
         </v-btn>
         <v-btn
-        v-if= "editVolunteerProfile.shortBio && editVolunteerProfile.shortBio.length > 10"
+        v-if= "canSave"
           color="blue-darken-1"
           variant="text"
           @click="$emit('close-volunteerProfile-dialog')"
@@ -123,6 +91,39 @@ export default class VolunteerProfileDialog extends Vue {
 
   cypressCondition: boolean = false;
 
+  headers: object = [
+    {
+      text: 'Activity Name',
+      value: 'activityName',
+      align: 'left',
+      width: '20%',
+    },
+    {
+      text: 'Institution',
+      value: 'institutionName',
+      align: 'left',
+      width: '20%',
+    },
+    {
+      text: 'Rating',
+      value: 'memberRating',
+      align: 'left',
+      width: '10%',
+    },
+    {
+      text: 'Review',
+      value: 'memberReview',
+      align: 'left',
+      width: '40%',
+    }, 
+    {
+      text: 'Acceptance Date',
+      value: 'acceptanceDate',
+      align: 'left',
+      width: '10%',
+    },
+  ];
+
   async created() {
     this.editVolunteerProfile = new VolunteerProfile(this.volunteerProfile);
   }
@@ -137,26 +138,24 @@ export default class VolunteerProfileDialog extends Vue {
     return (
       this.cypressCondition ||
       (!!this.editVolunteerProfile.shortBio &&
-        !!this.editVolunteerProfile.numTotalEnrollments &&
-        !!this.editVolunteerProfile.numTotalParticipations &&
-        !!this.editVolunteerProfile.numTotalAssessments
-      )
-    );
+        this.editVolunteerProfile.shortBio.length > 10)
+      );
   }
 
-  /* async createVolunteerProfile() {
+  async createVolunteerProfile() {
     if ((this.$refs.form as Vue & { validate: () => boolean }).validate()) {
       try {
-        const result =
-          await RemoteServices.createVolunteerProfile(
-            this.editVolunteerProfile,
-          )
-        this.$emit('save-volunteerProfile', result);
+        let result;
+        if (this.canSave) {
+          result = await RemoteServices.createVolunteerProfile(
+          this.editVolunteerProfile)
+          this.$emit('close-volunteerProfile-dialog');
+        }
       } catch (error) {
         await this.$store.dispatch('error', error);
       }
     }
-  } */
+  }
 }
 </script>
 
