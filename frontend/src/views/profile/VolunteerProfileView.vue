@@ -1,27 +1,63 @@
 <template>
   <div class="container">
+
+    <h1 v-if="!hasVolunteerProfile">Volunteer Profile</h1>
     <p v-if="!hasVolunteerProfile" style="color: rgb(112, 128, 144); margin-top: 50px;">
         You haven't created your profile yet! Please create your profile to get started.
     </p>
     <v-btn v-if="!hasVolunteerProfile" color="primary" dark @click="newVolunteerProfile" data-cy="newVolunteerProfile"
       >Create My Profile </v-btn
     >
+
     <div v-if="hasVolunteerProfile">
       <h1>Volunteer: {{ volunteerName }}</h1>
       <div class="text-description">
         <p><strong>Short Bio: </strong> {{ shortBio }}</p>
       </div>
-      <div class="stats-container">
-        <div class="items">
-          <div ref="volunteerId" class="icon-wrapper">
-            <span>{{ totalEnrollments }}</span>
+
+      <div class="grid-container">
+        <div class="stats-container">
+          <div class="items">
+            <div ref="volunteerId" class="icon-wrapper">
+              <span>{{ totalEnrollments }}</span>
+            </div>
+            <div class="project-name">
+              <p>Total Enrollments</p>
+            </div>
           </div>
-          <div class="project-name">
-            <p>Total Enrollments</p>
+        </div>
+        <div class="stats-container">
+          <div class="items">
+            <div ref="volunteerId" class="icon-wrapper">
+              <span>{{ totalParticipations }}</span>
+            </div>
+            <div class="project-name">
+              <p>Total Participations</p>
+            </div>
+          </div>
+        </div>
+        <div class="stats-container">
+          <div class="items">
+            <div ref="volunteerId" class="icon-wrapper">
+              <span>{{ totalAssessments }}</span>
+            </div>
+            <div class="project-name">
+              <p>Total Assessments</p>
+            </div>
           </div>
         </div>
       </div>
-      <div>
+      <div class="stats-container">
+        <div class="items">
+          <div ref="volunteerId" class="icon-wrapper">
+            <span>{{ averageRating }}</span>
+          </div>
+          <div class="project-name">
+            <p>Average Rating</p>
+          </div>
+        </div>
+      </div>
+    <div>
         <h2>Selected Participations</h2>
         <div v-if="atLeastOneParticipation">
           <v-card class="table">
@@ -82,18 +118,20 @@ import VolunteerProfileDialog from "@/views/profile/VolunteerProfileDialog.vue";
   }
 })
 export default class VolunteerProfileView extends Vue {
-  userId: number = 0;
-  volunteerName: string = '';
-  selectedParticipations: Participation[] = [];
-  shortBio: string = '';  
-  totalEnrollments: number = 0;
+  hasVolunteerProfile: boolean = true;
   atLeastOneParticipation: boolean = false;
 
+  volunteerName: string = '';
+  shortBio: string = '';  
+  totalEnrollments: number = 0;
+  totalParticipations: number = 0;
+  totalAssessments: number = 0;
+  averageRating: number = 0;
+  selectedParticipations: Participation[] = [];
   activities: Activity[] = [];
 
   search: string = '';
   currentVolunteerProfile: VolunteerProfile | null = null;
-  hasVolunteerProfile: boolean = true;
   editVolunteerProfileDialog: boolean = false;
   headers: object = [
     {
@@ -126,23 +164,27 @@ export default class VolunteerProfileView extends Vue {
     await this.$store.dispatch('loading');
 
     try {
-      this.userId = Number(this.$route.params.id);
-      this.activities = await RemoteServices.getActivities();
+      let userId = this.$store.getters.getUser.id;
       this.currentVolunteerProfile = this.$store.getters.getVolunteerProfile;
+      this.activities = await RemoteServices.getActivities();
       
-      if (this.currentVolunteerProfile != null && this.currentVolunteerProfile.volunteer.id == this.userId) {
-        this.currentVolunteerProfile = await RemoteServices.getVolunteerProfile(this.userId);
-        this.hasVolunteerProfile = this.currentVolunteerProfile !== null;
+      if (this.currentVolunteerProfile != null && this.currentVolunteerProfile.volunteer.id == userId) {
+        //this.currentVolunteerProfile = await RemoteServices.getVolunteerProfile(userId);
+        
         this.volunteerName = this.currentVolunteerProfile?.volunteer.name || '';
         this.shortBio = this.currentVolunteerProfile?.shortBio || '';
         this.totalEnrollments = this.currentVolunteerProfile?.numTotalEnrollments || 0; 
+        this.totalParticipations = this.currentVolunteerProfile?.numTotalParticipations || 0;
+        this.totalAssessments = this.currentVolunteerProfile?.numTotalAssessments || 0;
+        this.averageRating = this.currentVolunteerProfile?.averageRating || 0;
+        
         if (this.currentVolunteerProfile?.selectedParticipations) {
           this.atLeastOneParticipation = this.currentVolunteerProfile.selectedParticipations.length > 0;
-        }
+        } 
       }
       else{
         this.hasVolunteerProfile = false;
-      } 
+      }  
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
@@ -193,6 +235,16 @@ export default class VolunteerProfileView extends Vue {
 </script>
 
 <style lang="scss" scoped>
+
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 1px; 
+  width: 100%;
+  justify-items: center; 
+  align-items: stretch; 
+}
+
 .stats-container {
   display: flex;
   flex-direction: row;
