@@ -12,6 +12,59 @@
       <template v-slot:item.institutionName="{ item }">
         {{ institutionName() }}
       </template>
+      <template v-slot:item.action="{ item }">
+        <div class="d-flex align-center justify-center">
+          <v-btn 
+            v-if="item.state === 'IN_REVIEW'" 
+            color="green" 
+            icon 
+            outlined 
+            small 
+            class="d-flex align-center" 
+            style="border-width: 1px;"
+            @click="approveActivity(item)"
+          >
+            <v-icon size="15" class="mr-2">mdi-thumb-up</v-icon>
+          </v-btn>
+          
+          <v-btn 
+            v-if="item.state === 'IN_REVIEW'" 
+            color="red" 
+            icon 
+            outlined 
+            small 
+            class="d-flex align-center ml-2" 
+            style="border-width: 1px;"
+            @click="rejectActivity(item)"
+          >
+            <v-icon size="15" class="mr-2">mdi-thumb-down</v-icon>
+          </v-btn>
+          <v-btn 
+            v-if="item.state === 'APPROVED'" 
+            color="red" 
+            icon 
+            outlined 
+            small 
+            class="d-flex align-center" 
+            style="border-width: 1px;"
+            @click="rejectActivity(item)"
+          >
+            <v-icon size="15" class="mr-2">mdi-thumb-down</v-icon>
+          </v-btn>
+          <v-btn 
+            v-if="item.state === 'REJECTED'" 
+            color="green" 
+            icon 
+            outlined 
+            small 
+            class="d-flex align-center" 
+            style="border-width: 1px;"
+            @click="approveActivity(item)"
+          >
+            <v-icon size="15" class="mr-2">mdi-thumb-up</v-icon>
+          </v-btn>
+        </div>
+      </template>
       <template v-slot:top>
         <v-card-title>
           <v-text-field
@@ -128,6 +181,31 @@ export default class InstitutionActivitySuggestionsView extends Vue {
   institutionName() {
     return this.institution.name;
   }
+
+  async approveActivity(item: ActivitySuggestion) {
+    console.log("InstitutionActivitySuggestionsView - approveActivity");
+    if (item.id == null) {
+      return;
+    }
+    try {
+      console.log("InstitutionActivitySuggestionsView - approveActivity Entra no try com id: " + item.id);
+      await RemoteServices.approveActivitySuggestion(item.id); 
+    } catch (error) {
+      this.$store.dispatch('error', error);
+    }
+  }
+
+  async rejectActivity(item: ActivitySuggestion) {
+    if (item.id == null) {
+      return;
+    }
+    try {
+      await RemoteServices.rejectActivitySuggestion(item.id); 
+    } catch (error) {
+      this.$store.dispatch('error', error);
+    }
+  }
+
 }
 </script>
 
