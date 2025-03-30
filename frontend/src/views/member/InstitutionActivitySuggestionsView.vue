@@ -190,6 +190,7 @@ export default class InstitutionActivitySuggestionsView extends Vue {
     try {
       console.log("InstitutionActivitySuggestionsView - approveActivity Entra no try com id: " + item.id);
       await RemoteServices.approveActivitySuggestion(item.id); 
+      item.state = 'APPROVED';
     } catch (error) {
       this.$store.dispatch('error', error);
     }
@@ -201,6 +202,7 @@ export default class InstitutionActivitySuggestionsView extends Vue {
     }
     try {
       await RemoteServices.rejectActivitySuggestion(item.id); 
+      item.state = 'REJECTED';
     } catch (error) {
       this.$store.dispatch('error', error);
     }
