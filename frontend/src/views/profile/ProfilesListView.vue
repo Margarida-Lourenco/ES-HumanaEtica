@@ -70,6 +70,7 @@
 import { Component, Vue } from 'vue-property-decorator';
 import { ISOtoString } from "../../services/ConvertDateService";
 import VolunteerProfile from "@/models/profile/VolunteerProfile";
+import RemoteServices from '@/services/RemoteServices';
 
 @Component({
   methods: { ISOtoString }
@@ -141,7 +142,7 @@ export default class ProfilesListView extends Vue {
   async created() {
     await this.$store.dispatch('loading');
     try {
-      // TODO
+      //this.volunteerProfiles = await RemoteServices.getVolunteerProfiles();
     } catch (error) {
       await this.$store.dispatch('error', error);
     }

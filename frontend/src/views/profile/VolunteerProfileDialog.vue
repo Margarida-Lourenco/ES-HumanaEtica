@@ -33,9 +33,10 @@
               >
                 <template v-slot:item="{ item }">
                   <tr>
-                    <td>{{ item.activityName }}</td>
-                    <td>{{ item.institutionName }}</td>
-                    <td>{{ item.memberRating }}</td>
+                    <td><input type="checkbox"></td>
+                    <td>{{ activityName(item) }}</td>
+                    <td>{{ institutionName(item) }}</td>
+                    <td>{{ getMemberRating(item) }}</td>
                     <td>{{ item.memberReview }}</td>
                     <td>{{ ISOtoString(item.acceptanceDate) }}</td>
                   </tr>
@@ -84,15 +85,23 @@ Vue.component('VueCtkDateTimePicker', VueCtkDateTimePicker);
 })
 export default class VolunteerProfileDialog extends Vue {
   @Model('dialog', Boolean) dialog!: boolean;
-  @Prop({ type: Activity, required: true }) readonly activity!: Activity;
+  //@Prop({ type: Activity, required: true }) readonly activities!: Activity[];
   @Prop({ type: VolunteerProfile, required: true }) readonly volunteerProfile!: VolunteerProfile;
-  @Prop({ type: Array, required: true }) readonly participations!: Participation[];
+  //@Prop({ type: Array, required: true }) readonly participations!: Participation[];
 
   editVolunteerProfile: VolunteerProfile = new VolunteerProfile();
+  participations!: Participation[];
+  activities!: Activity[];
 
   cypressCondition: boolean = false;
 
   headers: object = [
+    {
+      text: 'Select',
+      value: 'select',
+      align: 'left',
+      width: '5%',
+    },
     {
       text: 'Activity Name',
       value: 'activityName',
@@ -127,6 +136,8 @@ export default class VolunteerProfileDialog extends Vue {
 
   async created() {
     this.editVolunteerProfile = new VolunteerProfile(this.volunteerProfile);
+    this.participations = await RemoteServices.getVolunteerParticipations();
+    this.activities = await RemoteServices.getActivities();
   }
 
   get canSave(): boolean {
@@ -152,7 +163,34 @@ export default class VolunteerProfileDialog extends Vue {
       }
     }
   }
+
+  activityName(participation: Participation) {
+    return this.activities.find(activity => activity.id == participation.activityId)?.name;
+  }
+
+  institutionName(participation: Participation) {
+    let activity = this.activities.find(activity => activity.id == participation.activityId);
+    return activity?.institution.name;
+  }
+
+  getMemberRating(participation: Participation): string {
+    if (
+      !participation ||
+      participation.memberRating == null
+    ) {
+      return '';
+    }
+    return this.convertToStars(participation.memberRating);
+  }
+
+  convertToStars(rating: number): string {
+    const fullStars = '★'.repeat(Math.floor(rating));
+    const emptyStars = '☆'.repeat(Math.floor(5 - rating));
+    return `${fullStars}${emptyStars} ${rating}/5`;
+  }
+
 }
+
 </script>
 
 <style scoped lang="scss"></style>

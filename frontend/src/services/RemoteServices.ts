@@ -839,6 +839,20 @@ export default class RemoteServices {
       });
   }
 
+  /* static async getVolunteerProfiles(): Promise<VolunteerProfile[]> {
+    return httpClient
+      .get(`/profile/volunteer`)    
+      .then((response) => {
+        console.log("response", response.data);
+        return response.data.map((volunteerProfile: any) => {
+          return new VolunteerProfile(volunteerProfile);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  } */
+
   // Error
 
   static async errorMessage(error: any): Promise<string> {
