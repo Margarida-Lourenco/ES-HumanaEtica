@@ -183,12 +183,10 @@ export default class InstitutionActivitySuggestionsView extends Vue {
   }
 
   async approveActivity(item: ActivitySuggestion) {
-    console.log("InstitutionActivitySuggestionsView - approveActivity");
     if (item.id == null) {
       return;
     }
     try {
-      console.log("InstitutionActivitySuggestionsView - approveActivity Entra no try com id: " + item.id);
       await RemoteServices.approveActivitySuggestion(item.id); 
       item.state = 'APPROVED';
     } catch (error) {
