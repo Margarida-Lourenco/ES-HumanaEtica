@@ -35,4 +35,17 @@ public class ActivitySuggestionController {
         int userId = ((AuthUser) ((Authentication) principal).getPrincipal()).getUser().getId();
         return activitySuggestionService.createActivitySuggestion(userId, institutionId, activitySuggestionDto);
     }
+
+    @PutMapping("/{activitySuggestionId}/approve")
+    @PreAuthorize("hasRole('ROLE_MEMBER')")
+    public void approveActivitySuggestion(@PathVariable Integer activitySuggestionId) {
+        activitySuggestionService.updateActivitySuggestionState(activitySuggestionId, "APPROVED");
+    }
+
+    @PutMapping("/{activitySuggestionId}/reject")
+    @PreAuthorize("hasRole('ROLE_MEMBER')")
+    public void rejectActivitySuggestion(@PathVariable Integer activitySuggestionId) {
+        activitySuggestionService.updateActivitySuggestionState(activitySuggestionId, "REJECTED");
+    }
+
 }

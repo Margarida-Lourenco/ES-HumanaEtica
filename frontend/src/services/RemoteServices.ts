@@ -851,6 +851,25 @@ export default class RemoteServices {
       });
   }
 
+  static async approveActivitySuggestion(activitySuggestionId: number) {
+    console.log("remote service approve activity ");
+    return httpClient
+      .put(`/activitySuggestions/${activitySuggestionId}/approve`)
+      .catch(async (error) => {
+        console.log("Approval error", error);
+        throw Error(await this.errorMessage(error));
+      });
+  }
+  
+  static async rejectActivitySuggestion(activitySuggestionId: number) {
+    return httpClient
+      .put(`/activitySuggestions/${activitySuggestionId}/reject`)
+      .catch(async (error) => {
+        console.log("Rejection error", error);
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
   // Error
 
   static async errorMessage(error: any): Promise<string> {
