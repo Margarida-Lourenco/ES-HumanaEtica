@@ -28,6 +28,7 @@
               <v-data-table
                 v-model="selectedParticipations"
                 :headers="headers"
+                :search="search"
                 :items="participations"
                 dense
                 class="elevation-1"
@@ -53,6 +54,17 @@
                 <template v-slot:item.acceptanceDate="{ item }">
                   {{ ISOtoString(item.acceptanceDate) }}
                 </template>
+                <template v-slot:top>
+                <v-card-title>
+                  <v-text-field
+                    v-model="search"
+                    append-icon="search"
+                    label="Search"
+                    class="mx-2"
+                  />
+                  <v-spacer />
+                </v-card-title>
+              </template>
               </v-data-table>
             </v-col>
           </v-row>
@@ -97,10 +109,9 @@ Vue.component('VueCtkDateTimePicker', VueCtkDateTimePicker);
 })
 export default class VolunteerProfileDialog extends Vue {
   @Model('dialog', Boolean) dialog!: boolean;
-  //@Prop({ type: Activity, required: true }) readonly activities!: Activity[];
   @Prop({ type: VolunteerProfile, required: true }) readonly volunteerProfile!: VolunteerProfile;
-  //@Prop({ type: Array, required: true }) readonly participations!: Participation[];
-
+  
+  search: string = '';
   editVolunteerProfile: VolunteerProfile = new VolunteerProfile();
   participations!: Participation[];
   activities!: Activity[];
@@ -110,8 +121,8 @@ export default class VolunteerProfileDialog extends Vue {
 
   headers: object = [
     {
-      text: 'Select',
-      value: 'select',
+      text: '',
+      value: '',
       align: 'left',
       width: '5%',
     },

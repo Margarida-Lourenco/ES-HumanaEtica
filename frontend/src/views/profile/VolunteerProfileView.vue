@@ -50,7 +50,7 @@
       <div class="stats-container">
         <div class="items">
           <div ref="volunteerId" class="icon-wrapper">
-            <span>{{ currentVolunteerProfile?.averageRating }}</span>
+            <span>{{ currentVolunteerProfile?.averageRating.toFixed(2) }}</span>
           </div>
           <div class="project-name">
             <p>Average Rating</p>
