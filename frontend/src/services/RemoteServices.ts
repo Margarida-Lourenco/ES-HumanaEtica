@@ -17,6 +17,7 @@ import Assessment from '@/models/assessment/Assessment';
 import Report from '@/models/report/Report';
 import VolunteerProfile from '@/models/profile/VolunteerProfile';
 import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
+import InstitutionProfile from '@/models/profile/InstitutionProfile';
 
 const httpClient = axios.create();
 httpClient.defaults.timeout = 100000;
@@ -471,6 +472,38 @@ export default class RemoteServices {
         throw Error(await this.errorMessage(error));
       });
   }
+
+  // Institution Controller
+  static async getInstitutionProfile(
+    institutionId: number,
+  ): Promise<RegisterInstitution> {
+    return httpClient
+      .get(`/profile/institution/${institutionId}`)
+      .then((response) => {
+        if (response.data) {
+          return new RegisterInstitution(response.data);
+        }
+        return null
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async updateInstitutionProfile(
+    institutionProfile: InstitutionProfile,
+  ): Promise<InstitutionProfile> {
+    return httpClient
+      .post(`/profile/institution/`, institutionProfile)
+      .then((response) => {
+          return new InstitutionProfile(response.data);
+
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+    
 
   // Enrollment controller
 
