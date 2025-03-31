@@ -5,9 +5,9 @@ describe('ActivitySuggestion', () => {
         cy.createDemoEntities();
         cy.createDatabaseInfoForActivitySuggestions();
     });
-    afterEach(() => {
-        cy.deleteAllButArs(); //add everything that needs to be deleted that was added
-    });
+    //afterEach(() => {
+       //cy.deleteAllButArs(); //add everything that needs to be deleted that was added
+    //});
     it('create activity suggestions', () => {
         const NAME = 'Elderly Assistance';
         const REGION = 'Lisbon';
@@ -67,6 +67,75 @@ describe('ActivitySuggestion', () => {
         cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
         .eq(0).children().eq(4).should('contain', NUMBER)
 
+        cy.logout();
+    });
+    
+    it('should allow a member to approve and reject activity suggestions', () => {
+        cy.demoMemberLogin(); 
+
+        cy.intercept('GET', '/activitySuggestions/member/3').as('getVolunteer');
+        cy.intercept('GET', '/institutions').as('getInstitution');
+
+        cy.intercept('GET', '/activitySuggestions/institution/*').as('getInstitutionActivities');
+        cy.intercept('PUT', '/activitySuggestions/*/approve').as('approveActivity');
+        cy.intercept('PUT', '/activitySuggestions/*/reject').as('rejectActivity');
+
+
+        cy.get('[data-cy="institution"]').click(); 
+        cy.get('[data-cy="activitysuggestions"]').click();
+
+        cy.wait('@getInstitutionActivities');
+
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 2)
+        
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .eq(0)
+        .find('[data-cy="ApproveButton"]')
+        .click();
+
+        cy.wait('@approveActivity');
+        
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 2)
+        .eq(0)
+        .should('contain', 'APPROVED');
+
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .eq(0)
+        .find('[data-cy="RejectButton"]')
+        .click();
+
+        cy.wait('@rejectActivity');
+
+        // check review
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 2)
+        .eq(0)
+        .should('contain', 'REJECTED');
+
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .eq(0)
+        .find('[data-cy="ApproveButton"]')
+        .click();
+
+        cy.wait('@approveActivity');
+        
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 2)
+        .eq(0)
+        .should('contain', 'APPROVED');
+
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 2)
+        .eq(0)
+        .should('contain', 'REJECTED');
+
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .eq(0)
+        .find('[data-cy="ApproveButton"]')
+        .click();
+       
         cy.logout();
     });
 });

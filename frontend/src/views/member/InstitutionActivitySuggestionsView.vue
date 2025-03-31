@@ -23,6 +23,7 @@
             class="d-flex align-center" 
             style="border-width: 1px;"
             @click="approveActivity(item)"
+            data-cy="ApproveButton"
           >
             <v-icon size="15" class="mr-2">mdi-thumb-up</v-icon>
           </v-btn>
@@ -36,6 +37,7 @@
             class="d-flex align-center ml-2" 
             style="border-width: 1px;"
             @click="rejectActivity(item)"
+            data-cy="RejectButton"
           >
             <v-icon size="15" class="mr-2">mdi-thumb-down</v-icon>
           </v-btn>
@@ -48,6 +50,7 @@
             class="d-flex align-center" 
             style="border-width: 1px;"
             @click="rejectActivity(item)"
+            data-cy="RejectButton"
           >
             <v-icon size="15" class="mr-2">mdi-thumb-down</v-icon>
           </v-btn>
@@ -60,6 +63,7 @@
             class="d-flex align-center" 
             style="border-width: 1px;"
             @click="approveActivity(item)"
+            data-cy="ApproveButton"
           >
             <v-icon size="15" class="mr-2">mdi-thumb-up</v-icon>
           </v-btn>
