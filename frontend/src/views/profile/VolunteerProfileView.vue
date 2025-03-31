@@ -64,6 +64,7 @@
             <v-data-table
               :headers="headers"
               :search="search"
+              :items="currentVolunteerProfile?.selectedParticipations"
               disable-pagination
               :hide-default-footer="true"
               :mobile-breakpoint="0"

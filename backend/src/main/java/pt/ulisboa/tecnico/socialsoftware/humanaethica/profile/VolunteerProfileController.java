@@ -17,7 +17,7 @@ public class VolunteerProfileController {
     @Autowired
     VolunteerProfileService volunteerProfileService;
 
-    @GetMapping()
+    @GetMapping("/profile/volunteers")
     public List<VolunteerProfileDto> getVolunteerProfiles(Principal principal) {
         return volunteerProfileService.getVolunteerProfiles();
     }

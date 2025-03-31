@@ -26,20 +26,32 @@
             <v-col cols="12">
               <h2>Selected Participations</h2>
               <v-data-table
+                v-model="selectedParticipations"
                 :headers="headers"
                 :items="participations"
                 dense
                 class="elevation-1"
+                item-value="id" 
+                show-select
               >
-                <template v-slot:item="{ item }">
-                  <tr>
-                    <td><input type="checkbox"></td>
-                    <td>{{ activityName(item) }}</td>
-                    <td>{{ institutionName(item) }}</td>
-                    <td>{{ getMemberRating(item) }}</td>
-                    <td>{{ item.memberReview }}</td>
-                    <td>{{ ISOtoString(item.acceptanceDate) }}</td>
-                  </tr>
+                <template v-slot:item.activityName="{ item }">
+                  {{ activityName(item) }}
+                </template>
+
+                <template v-slot:item.institutionName="{ item }">
+                  {{ institutionName(item) }}
+                </template>
+
+                <template v-slot:item.memberRating="{ item }">
+                  {{ getMemberRating(item) }}
+                </template>
+
+                <template v-slot:item.review="{ item }">
+                  {{ item.memberReview }}
+                </template>
+
+                <template v-slot:item.acceptanceDate="{ item }">
+                  {{ ISOtoString(item.acceptanceDate) }}
                 </template>
               </v-data-table>
             </v-col>
@@ -92,6 +104,7 @@ export default class VolunteerProfileDialog extends Vue {
   editVolunteerProfile: VolunteerProfile = new VolunteerProfile();
   participations!: Participation[];
   activities!: Activity[];
+  selectedParticipations: Participation[] = [];
 
   cypressCondition: boolean = false;
 
@@ -153,6 +166,7 @@ export default class VolunteerProfileDialog extends Vue {
       try {
         let result;
         if (this.canSave) {
+          this.editVolunteerProfile.selectedParticipations = this.selectedParticipations;
           result = await RemoteServices.createVolunteerProfile(
           this.editVolunteerProfile)
           this.$emit('save-volunteerProfile', result);

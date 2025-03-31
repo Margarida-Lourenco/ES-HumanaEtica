@@ -18,9 +18,13 @@
         <template v-slot:item.volunteer.lastAccess="{ item }">
           {{ ISOtoString(item.volunteer.lastAccess) }}
         </template>
-        <template v-slot:item.actions="{ item }">
-          <v-btn color="primary" @click="viewProfile(item.volunteer)">
-            Ver Perfil
+        <template v-slot:item.action="{ item }">
+          <v-btn 
+            icon 
+            color="grey darken-1" 
+            @click="viewProfile(item)"
+          >
+            <v-icon>mdi-eye</v-icon>
           </v-btn>
         </template>
         <template v-slot:top>
@@ -142,7 +146,7 @@ export default class ProfilesListView extends Vue {
   async created() {
     await this.$store.dispatch('loading');
     try {
-      //this.volunteerProfiles = await RemoteServices.getVolunteerProfiles();
+      this.volunteerProfiles = await RemoteServices.getVolunteerProfiles();
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
@@ -150,12 +154,8 @@ export default class ProfilesListView extends Vue {
   }
 
   viewProfile(volunteer: VolunteerProfile) {
-    this.$store.dispatch("setVolunteerProfile", volunteer); // Armazena no Vuex
-    if (volunteer.id !== null) {
-      this.$router.push({ name: "VolunteerProfile", params: { id: String(volunteer.id) } }); // Converte id para string
-    } else {
-      console.error("Erro: ID do voluntário é nulo");
-    }
+    this.$store.dispatch("setVolunteerProfile", volunteer);
+    this.$router.push({ name: "volunteer-profile" });
   }
 }
 

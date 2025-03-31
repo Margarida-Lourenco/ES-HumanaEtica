@@ -839,9 +839,9 @@ export default class RemoteServices {
       });
   }
 
-  /* static async getVolunteerProfiles(): Promise<VolunteerProfile[]> {
+  static async getVolunteerProfiles(): Promise<VolunteerProfile[]> {
     return httpClient
-      .get(`/profile/volunteer`)    
+      .get(`/profile/volunteers`)
       .then((response) => {
         console.log("response", response.data);
         return response.data.map((volunteerProfile: any) => {
@@ -849,9 +849,10 @@ export default class RemoteServices {
         });
       })
       .catch(async (error) => {
+        console.error("Error fetching volunteer profiles:", error);
         throw Error(await this.errorMessage(error));
       });
-  } */
+  }  
 
   // Error
 
