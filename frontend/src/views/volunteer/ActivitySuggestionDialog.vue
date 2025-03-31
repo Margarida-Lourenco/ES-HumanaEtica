@@ -150,7 +150,7 @@
       return (
         //this.cypressCondition ||
         (!!this.editActivitySuggestion.name &&
-          // !!this.editActivitySuggestion.institution &&
+          !!this.editActivitySuggestion.institutionId &&
           !!this.editActivitySuggestion.description &&
           !!this.editActivitySuggestion.region &&
           !!this.editActivitySuggestion.participantsNumberLimit &&
