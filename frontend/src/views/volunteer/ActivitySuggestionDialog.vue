@@ -31,7 +31,6 @@
                   data-cy="regionInput"
                 ></v-text-field>
               </v-col>
-              <v-row>
                 <v-col cols="12" sm="6" md="4">
                   <v-text-field
                   label="*Number of Participants"
@@ -44,7 +43,8 @@
                     v-model="editActivitySuggestion.participantsNumberLimit"
                     data-cy="participantsNumberInput"
                     ></v-text-field>
-                  </v-col>
+                </v-col>
+                <v-col cols="12" sm="6" md="4">
                   <v-select
                   v-model="editActivitySuggestion.institutionId"
                   :items="institutions"
@@ -54,7 +54,7 @@
                   required
                   data-cy="institutionSelect"
                   ></v-select>
-              </v-row>
+                </v-col>
               <v-col cols="12">
                 <v-text-field
                   label="*Description"
