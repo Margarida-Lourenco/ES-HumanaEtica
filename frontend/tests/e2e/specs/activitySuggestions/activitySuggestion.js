@@ -138,6 +138,37 @@ describe('ActivitySuggestion', () => {
         .eq(0)
         .should('contain', 'APPROVED');
 
+
+        // reject actvitity suggestion when state is IN_REVIEW
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .eq(1)
+        .find('[data-cy="RejectButton"]')
+        .click();
+
+        // check request was done
+        cy.wait('@rejectActivity');
+
+        // checks if state changed to REJECTED
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 2)
+        .eq(1)
+        .should('contain', 'REJECTED');
+
+        // approve actvitity suggestion when state is REJECTED
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .eq(1)
+        .find('[data-cy="ApproveButton"]')
+        .click();
+
+        // check request was done
+        cy.wait('@approveActivity');
+        
+        // checks if state changed to APPROVED
+        cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
+        .should('have.length', 2)
+        .eq(1)
+        .should('contain', 'APPROVED');
+
         cy.logout();
     });
 });
