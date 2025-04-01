@@ -483,7 +483,7 @@ export default class RemoteServices {
         if (response.data) {
           return new RegisterInstitution(response.data);
         }
-        return null
+        return new RegisterInstitution();
       })
       .catch(async (error) => {
         throw Error(await this.errorMessage(error));
@@ -503,7 +503,17 @@ export default class RemoteServices {
         throw Error(await this.errorMessage(error));
       });
   }
-    
+
+  static async getInstitutionProfiles(): Promise<InstitutionProfile[]> {
+    return httpClient
+      .get('/institutions/profiles')
+      .then(response => {
+        return response.data;
+      })
+      .catch(async error => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
 
   // Enrollment controller
 

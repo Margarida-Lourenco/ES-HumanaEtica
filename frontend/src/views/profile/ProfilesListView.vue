@@ -56,6 +56,24 @@
         <template v-slot:item.institution.creationDate="{ item }">
           {{ ISOtoString(item.institution.creationDate) }}
         </template>
+        <template v-slot:item.institution.active="{ item }">
+          <v-icon v-if="item.institution.active" color="green">mdi-check</v-icon>
+          <v-icon v-else color="red">mdi-close</v-icon>
+        </template>
+        <template v-slot:item.action="{ item }">
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on }">
+              <v-icon
+                class="mr-2"
+                v-on="on"
+                @click="showInstitutionProfile(item)"
+              >
+                visibility
+              </v-icon>
+            </template>
+            <span>View Profile</span>
+          </v-tooltip>
+        </template>
         <template v-slot:top>
           <v-card-title>
             <v-text-field
@@ -74,15 +92,16 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 import { ISOtoString } from "../../services/ConvertDateService";
-import VolunteerProfile from "@/models/profile/VolunteerProfile";
 import RemoteServices from '@/services/RemoteServices';
+import InstitutionProfile from '@/models/profile/InstitutionProfile';
+import VolunteerProfile from "@/models/profile/VolunteerProfile";
 
 @Component({
   methods: { ISOtoString }
 })
 export default class ProfilesListView extends Vue {
   volunteerProfiles: VolunteerProfile[] = []; // TODO: this is the object that will be used to fill in the table
-  //institutionProfiles: InstitutionProfile[] = []; // TODO: this is the object that will be used to fill in the table
+  institutionProfiles: InstitutionProfile[] = [];
 
   search: string = '';
 
@@ -147,6 +166,7 @@ export default class ProfilesListView extends Vue {
   async created() {
     await this.$store.dispatch('loading');
     try {
+      this.institutionProfiles = await RemoteServices.getInstitutionProfiles();
       this.volunteerProfiles = await RemoteServices.getVolunteerProfiles();
     } catch (error) {
       await this.$store.dispatch('error', error);
@@ -157,6 +177,11 @@ export default class ProfilesListView extends Vue {
   viewProfile(volunteer: VolunteerProfile) {
     this.$store.dispatch("setVolunteerProfile", volunteer);
     this.$router.push({ name: "volunteer-profile", params: { id: `${volunteer.volunteer.id}` } });
+  }
+
+  showInstitutionProfile(institutionProfile: InstitutionProfile) {
+    this.$store.dispatch('currentInstitutionProfile', institutionProfile);
+    this.$router.push({ name: 'institution-profile' });
   }
 }
 
