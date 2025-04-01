@@ -14,6 +14,8 @@ describe('ActivitySuggestion', () => {
         const NUMBER = '3';
         const DESCRIPTION = 'Play card games with elderly over 80';
         const INSTITUTION = 'DEMO INSTITUTION'
+
+        // TEST AS A VOLUNTEER ******************************************************
         cy.demoVolunteerLogin();
         // intercept requests
         cy.intercept('GET', '/activitySuggestions/volunteer/3').as('getVolunteer');
@@ -68,107 +70,107 @@ describe('ActivitySuggestion', () => {
         .eq(0).children().eq(4).should('contain', NUMBER)
 
         cy.logout();
-    });
-    
-    it('should allow a member to approve and reject activity suggestions', () => {
-        // login as member
-        cy.demoMemberLogin(); 
 
+
+
+        // TEST AS A mEMBER ******************************************************
+        cy.demoMemberLogin(); 
+        
         // intercept requests
         cy.intercept('GET', '/activitySuggestions/member/3').as('getVolunteer');
         cy.intercept('GET', '/institutions').as('getInstitution');
-
+        
         cy.intercept('GET', '/activitySuggestions/institution/*').as('getInstitutionActivities');
         cy.intercept('PUT', '/activitySuggestions/*/approve').as('approveActivity');
         cy.intercept('PUT', '/activitySuggestions/*/reject').as('rejectActivity');
-
+        
         // go to member activity Suggestions view
         cy.get('[data-cy="institution"]').click(); 
         cy.get('[data-cy="activitysuggestions"]').click();
-
+        
         // check request was done
         cy.wait('@getInstitutionActivities');
-
+        
         // check there are already two suggestions
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
-        .should('have.length', 2)
+        .should('have.length', 3)
         
         // approve actvitity suggestion when state is IN_REVIEW
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
         .eq(0)
         .find('[data-cy="ApproveButton"]')
         .click();
-
+        
         // check request was done
         cy.wait('@approveActivity');
         
         // checks if state changed to APPROVED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
-        .should('have.length', 2)
+        .should('have.length', 3)
         .eq(0)
         .should('contain', 'APPROVED');
-
+        
         // reject actvitity suggestion when state is APPROVED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
         .eq(0)
         .find('[data-cy="RejectButton"]')
         .click();
-
+        
         // check request was done
         cy.wait('@rejectActivity');
-
+        
         // checks if state changed to REJECTED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
-        .should('have.length', 2)
+        .should('have.length', 3)
         .eq(0)
         .should('contain', 'REJECTED');
-
+        
         // approve actvitity suggestion when state is REJECTED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
         .eq(0)
         .find('[data-cy="ApproveButton"]')
         .click();
-
+        
         // check request was done
         cy.wait('@approveActivity');
         
         // checks if state changed to APPROVED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
-        .should('have.length', 2)
+        .should('have.length', 3)
         .eq(0)
         .should('contain', 'APPROVED');
-
-
+        
+        
         // reject actvitity suggestion when state is IN_REVIEW
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
         .eq(1)
         .find('[data-cy="RejectButton"]')
         .click();
-
+        
         // check request was done
         cy.wait('@rejectActivity');
-
+        
         // checks if state changed to REJECTED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
-        .should('have.length', 2)
+        .should('have.length', 3)
         .eq(1)
         .should('contain', 'REJECTED');
-
+        
         // approve actvitity suggestion when state is REJECTED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
         .eq(1)
         .find('[data-cy="ApproveButton"]')
         .click();
-
+        
         // check request was done
         cy.wait('@approveActivity');
         
         // checks if state changed to APPROVED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
-        .should('have.length', 2)
+        .should('have.length', 3)
         .eq(1)
         .should('contain', 'APPROVED');
-
+        
         cy.logout();
     });
 });
