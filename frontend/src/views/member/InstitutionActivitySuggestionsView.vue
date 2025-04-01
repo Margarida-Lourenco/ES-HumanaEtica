@@ -19,7 +19,7 @@
                 v-on = "on"
                 small
                 class="mb-2 green--text action-button" 
-                @click="approveActivity(item)"
+                @click="approveActivitySuggestion(item)"
                 data-cy="ApproveButton"
               >
                 mdi-thumb-up
@@ -33,7 +33,7 @@
                 v-on = "on"
                 small 
                 class="mb-2 red--text action-button" 
-                @click="rejectActivity(item)"
+                @click="rejectActivitySuggestion(item)"
                 data-cy="RejectButton"
               >
                 mdi-thumb-down
@@ -157,7 +157,7 @@ export default class InstitutionActivitySuggestionsView extends Vue {
     return this.institution.name;
   }
 
-  async approveActivity(item: ActivitySuggestion) {
+  async approveActivitySuggestion(item: ActivitySuggestion) {
     if (item.id == null) {
       return;
     }
@@ -169,7 +169,7 @@ export default class InstitutionActivitySuggestionsView extends Vue {
     }
   }
 
-  async rejectActivity(item: ActivitySuggestion) {
+  async rejectActivitySuggestion(item: ActivitySuggestion) {
     if (item.id == null) {
       return;
     }
