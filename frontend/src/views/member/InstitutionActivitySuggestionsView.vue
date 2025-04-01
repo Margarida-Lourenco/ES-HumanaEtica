@@ -7,9 +7,40 @@
       disable-pagination
       :hide-default-footer="true"
       :mobile-breakpoint="0"
+      data-cy="InstitutionActivitySuggestionsTable"
     >
       <template v-slot:item.institutionName="{ item }">
         {{ institutionName() }}
+      </template>
+      <template v-slot:item.action="{ item }">
+          <v-tooltip bottom v-if="item.state === 'IN_REVIEW' || item.state === 'REJECTED'">
+            <template v-slot:activator="{ on }">
+              <v-icon
+                v-on = "on"
+                small
+                class="mb-2 green--text action-button" 
+                @click="approveActivitySuggestion(item)"
+                data-cy="ApproveButton"
+              >
+                mdi-thumb-up
+              </v-icon>
+            </template>
+            <span>Approve</span>
+          </v-tooltip>
+          <v-tooltip bottom v-if="item.state === 'IN_REVIEW' || item.state === 'APPROVED'">
+            <template v-slot:activator="{ on }">
+              <v-icon 
+                v-on = "on"
+                small 
+                class="mb-2 red--text action-button" 
+                @click="rejectActivitySuggestion(item)"
+                data-cy="RejectButton"
+              >
+                mdi-thumb-down
+              </v-icon>
+            </template>
+            <span>Reject</span>
+          </v-tooltip>
       </template>
       <template v-slot:top>
         <v-card-title>
@@ -28,13 +59,15 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 import Institution from '@/models/institution/Institution';
+import RemoteServices from '@/services/RemoteServices';
+import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
 
 @Component({
   components: {
   },
 })
-export default class VolunteerActivitySuggestionsView extends Vue {
-  //activitySuggestions: ActivitySuggestion[] = []; // TODO: this is the object that will be used to fill in the table
+export default class InstitutionActivitySuggestionsView extends Vue {
+  activitySuggestions: ActivitySuggestion[] = [];
   institution: Institution = new Institution();
   search: string = '';
   headers: object = [
@@ -97,13 +130,23 @@ export default class VolunteerActivitySuggestionsView extends Vue {
       value: 'state',
       align: 'left',
       width: '5%',
+    },
+    {
+      text: 'Action',
+      value: 'action',
+      align: 'left',
+      width: '5%',
     }
   ];
 
   async created() {
     await this.$store.dispatch('loading');
     try {
-      // TODO
+      let userId = this.$store.getters.getUser.id;
+      this.institution = await RemoteServices.getInstitution(userId);
+      let institutionId = this.institution.id;
+      this.activitySuggestions = await RemoteServices.getActivitySuggestions(institutionId ?? 0);
+
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
@@ -113,6 +156,31 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   institutionName() {
     return this.institution.name;
   }
+
+  async approveActivitySuggestion(item: ActivitySuggestion) {
+    if (item.id == null) {
+      return;
+    }
+    try {
+      await RemoteServices.approveActivitySuggestion(item.id); 
+      item.state = 'APPROVED';
+    } catch (error) {
+      this.$store.dispatch('error', error);
+    }
+  }
+
+  async rejectActivitySuggestion(item: ActivitySuggestion) {
+    if (item.id == null) {
+      return;
+    }
+    try {
+      await RemoteServices.rejectActivitySuggestion(item.id); 
+      item.state = 'REJECTED';
+    } catch (error) {
+      this.$store.dispatch('error', error);
+    }
+  }
+
 }
 </script>
 
@@ -129,3 +197,4 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   margin-top: 8px;
 }
 </style>
+

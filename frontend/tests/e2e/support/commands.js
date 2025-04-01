@@ -6,4 +6,8 @@ Cypress.Commands.add('selectDateTimePickerDate', () => {
     .click({force: true});
 });
 
+Cypress.Commands.add('selectDateTimePickerDateMultiple', () => {
+  cy.get('.datetimepicker .datepicker-button-content')
+    .click({ force: true, multiple: true }); 
+});
 

@@ -15,6 +15,7 @@ import Enrollment from '@/models/enrollment/Enrollment';
 import Participation from '@/models/participation/Participation';
 import Assessment from '@/models/assessment/Assessment';
 import Report from '@/models/report/Report';
+import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
 
 const httpClient = axios.create();
 httpClient.defaults.timeout = 100000;
@@ -804,6 +805,63 @@ export default class RemoteServices {
           return new Theme(theme);
         });
       })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  // Activity Suggestion Controller
+
+  static async getActivitySuggestionsVolunteer(volunteerId: number): Promise<ActivitySuggestion[]> {
+    return httpClient
+      .get(`/activitySuggestions/volunteer/${volunteerId}`)
+      .then((response) => {
+        return response.data.map((activitySuggestion: any) => {
+          return new ActivitySuggestion(activitySuggestion);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+
+  static async getActivitySuggestions(institutionId: number): Promise<ActivitySuggestion[]> {
+    return httpClient
+      .get(`/activitySuggestions/institution/${institutionId}`)
+      .then((response) => {
+        return response.data.map((activitySuggestion: any) => {
+          return new ActivitySuggestion(activitySuggestion);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async createSuggestion(institutionId: number, activitySuggestion: ActivitySuggestion) {
+    return httpClient
+      .post(`/activitySuggestions/institution/${institutionId}`, activitySuggestion)
+      .then((response) => {
+        return new ActivitySuggestion(response.data);
+      })
+      .catch(async (error) => {
+        console.log("error", error);
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async approveActivitySuggestion(activitySuggestionId: number) {
+    return httpClient
+      .put(`/activitySuggestions/${activitySuggestionId}/approve`)
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+  
+  static async rejectActivitySuggestion(activitySuggestionId: number) {
+    return httpClient
+      .put(`/activitySuggestions/${activitySuggestionId}/reject`)
       .catch(async (error) => {
         throw Error(await this.errorMessage(error));
       });

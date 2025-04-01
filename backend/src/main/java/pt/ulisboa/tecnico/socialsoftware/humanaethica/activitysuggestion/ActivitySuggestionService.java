@@ -38,6 +38,16 @@ public class ActivitySuggestionService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
+    public List<ActivitySuggestionDto> getActivitySuggestionsByVolunteer(Integer volunteerId) {
+        if (volunteerId == null) throw new HEException(USER_NOT_FOUND);
+        userRepository.findById(volunteerId).orElseThrow(() -> new HEException(USER_NOT_FOUND));
+
+        return this.activitySuggestionRepository.getActivitySuggestionsByVolunteerId(volunteerId).stream()
+                .map(ActivitySuggestionDto::new)
+                .toList();
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public ActivitySuggestionDto createActivitySuggestion(Integer userId, Integer institutionId, ActivitySuggestionDto activitySuggestionDto) {
         if (userId == null) throw new HEException(USER_NOT_FOUND);
         Volunteer volunteer = (Volunteer) userRepository.findById(userId).orElseThrow(() -> new HEException(USER_NOT_FOUND));
@@ -52,4 +62,21 @@ public class ActivitySuggestionService {
 
         return new ActivitySuggestionDto(activitySuggestion);
     }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void updateActivitySuggestionState(Integer activitySuggestionId, String newState) {
+        ActivitySuggestion activitySuggestion = activitySuggestionRepository.findById(activitySuggestionId)
+            .orElseThrow(() -> new HEException(ACTIVITY_SUGGESTION_NOT_FOUND));
+
+        if ("APPROVED".equals(newState)) {
+            activitySuggestion.setState(ActivitySuggestion.State.APPROVED);
+        } else if ("REJECTED".equals(newState)) {
+            activitySuggestion.setState(ActivitySuggestion.State.REJECTED);
+        } else {
+            throw new HEException(INVALID_STATE);
+        }
+        activitySuggestionRepository.save(activitySuggestion);
+    }
+
+   
 }
