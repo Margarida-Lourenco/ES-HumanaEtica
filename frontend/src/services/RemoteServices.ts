@@ -476,14 +476,16 @@ export default class RemoteServices {
   // Institution Controller
   static async getInstitutionProfile(
     institutionId: number,
-  ): Promise<RegisterInstitution> {
+  ): Promise<InstitutionProfile | null> {
     return httpClient
-      .get(`/profile/institution/${institutionId}`)
+      .get(`/profiles/institution/${institutionId}`)
       .then((response) => {
         if (response.data) {
-          return new RegisterInstitution(response.data);
+          return new InstitutionProfile(response.data);
         }
-        return new RegisterInstitution();
+        else {
+          return null;
+        }
       })
       .catch(async (error) => {
         throw Error(await this.errorMessage(error));
@@ -517,9 +519,11 @@ export default class RemoteServices {
 
   static async getInstitutionProfiles(): Promise<InstitutionProfile[]> {
     return httpClient
-      .get('/institutions/profiles')
+      .get('/profile/institutions')
       .then(response => {
-        return response.data;
+        return response.data.map((institutionProfile: any) => {
+          return new InstitutionProfile(institutionProfile);
+        });
       })
       .catch(async error => {
         throw Error(await this.errorMessage(error));
