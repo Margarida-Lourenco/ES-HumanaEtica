@@ -19,6 +19,7 @@ interface State {
   activity: Activity | null;
   institutionProfile: InstitutionProfile | null;
   volunteerProfile: VolunteerProfile | null;
+  currentInstitutionProfile: InstitutionProfile | null;
 }
 
 const state: State = {
@@ -31,6 +32,7 @@ const state: State = {
   loading: false,
   activity: null,
   institutionProfile: null,
+  currentInstitutionProfile: null,
   volunteerProfile: null
 };
 
@@ -101,7 +103,10 @@ export default new Vuex.Store({
     setVolunteerProfile(state: State, profile: VolunteerProfile) {
       state.volunteerProfile = profile;
       localStorage.setItem('volunteerProfile', JSON.stringify(profile));
-    }
+    },
+    setCurrentInstitutionProfile(state, currentInstitutionProfile) {
+      state.currentInstitutionProfile = currentInstitutionProfile;
+    },
   },
   actions: {
     error({ commit }, errorMessage) {
@@ -155,7 +160,10 @@ export default new Vuex.Store({
     },
     async setInsttitutionProfile({ commit }, institutionProfile: InstitutionProfile) {
       commit('setInsttitutionProfile', institutionProfile);
-    }
+    },
+    currentInstitutionProfile({ commit }, currentInstitutionProfile: InstitutionProfile) {
+      commit('setCurrentInstitutionProfile', currentInstitutionProfile);
+    },
   },
   getters: {
     isLoggedIn(state): boolean {
@@ -203,6 +211,9 @@ export default new Vuex.Store({
     },
     getInstitutionProfile(state: State): InstitutionProfile | null {
       return state.institutionProfile;
-    }
+    },
+    getCurrentInstitutionProfile(state): InstitutionProfile | null {
+      return state.currentInstitutionProfile;
+    },
   },
 });

@@ -1,21 +1,36 @@
 <template>
   <div class="container">
     <!-- TODO: Add creation button here (only if there is no profile) -->
-    <div>
-      <h1>Institution: SHOW INSTITUTION NAME HERE</h1>
+    <div v-if="institution">
+      <h1>Institution: {{ institution.name }}</h1>
       <div class="text-description">
-        <p><strong>Short Description: </strong> SHOW SHORT DESCRIPTION HERE</p>
+        <p><strong>Short Description: </strong> {{ institution.shortDescription }}</p>
       </div>
       <div class="stats-container">
         <div class="items">
           <div ref="institutionId" class="icon-wrapper">
-            <span>42</span>
+            <span>{{ institution.totalMembers || 0 }}</span>
           </div>
           <div class="project-name">
             <p>Total Members</p>
           </div>
         </div>
-        <!-- TODO: Change 42 above and add other fields here -->
+        <div class="items">
+          <div class="icon-wrapper">
+            <span>{{ institution.totalProjects || 0 }}</span>
+          </div>
+          <div class="project-name">
+            <p>Total Projects</p>
+          </div>
+        </div>
+        <div class="items">
+          <div class="icon-wrapper">
+            <span>{{ institution.totalAssessments || 0 }}</span>
+          </div>
+          <div class="project-name">
+            <p>Total Assessments</p>
+          </div>
+        </div>
      </div>
 
       <div>
@@ -49,12 +64,19 @@
         </div>
       </div>
     </div>
+    <div v-else class="no-profile">
+      <h2>No institution profile found</h2>
+      <p>Institution profile data is currently unavailable.</p>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 import { ISOtoString } from "../../services/ConvertDateService";
+import RemoteServices from '@/services/RemoteServices';
+import Institution from '@/models/institution/Institution';
+import Assessment from '@/models/assessment/Assessment';
 
 @Component({
   methods: { ISOtoString },
@@ -63,6 +85,8 @@ import { ISOtoString } from "../../services/ConvertDateService";
 })
 export default class InstitutionProfileView extends Vue {
   institutionId: number = 0;
+  institution: Institution | null = null;
+  assessments: any[] = [];
 
   search: string = '';
   headers: object = [
@@ -91,12 +115,32 @@ export default class InstitutionProfileView extends Vue {
 
     try {
       this.institutionId = Number(this.$route.params.id);
-
-      // TODO
+      await this.fetchInstitutionProfile();
+      await this.fetchInstitutionAssessments();
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
+  }
+
+  async fetchInstitutionProfile() {
+    if (this.institutionId) {
+      try {
+        this.institution = await RemoteServices.getInstitution(this.institutionId);
+      } catch (error) {
+        console.error('Error fetching institution profile:', error);
+      }
+    }
+  }
+
+  async fetchInstitutionAssessments() {
+    if (this.institutionId) {
+      try {
+        this.assessments = await RemoteServices.getInstitutionAssessments(this.institutionId);
+      } catch (error) {
+        console.error('Error fetching institution assessments:', error);
+      }
+    }
   }
 }
 </script>
@@ -166,5 +210,15 @@ export default class InstitutionProfileView extends Vue {
 .text-description {
   display: block;
   padding: 1em;
+}
+
+.no-profile {
+  text-align: center;
+  margin: 50px auto;
+  max-width: 500px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 5px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 </style>
