@@ -116,12 +116,13 @@ describe('ActivitySuggestion', () => {
                
         cy.logout();
 
-        // checks if status changed in volunteer 
+        //login as volunteer to check if status changed to APPROVED
         cy.demoVolunteerLogin();
-
+        
         cy.get('[data-cy="volunteerActivitySuggestions"]').click();
         cy.wait('@getVolunteer');
-
+        
+        // checks if status changed to APPROVED in volunteer 
         cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
         .contains('AS1') 
         .parent()
@@ -129,7 +130,7 @@ describe('ActivitySuggestion', () => {
 
         cy.logout();
 
-        // go to member again 
+        // Login as member to reject activity suggestion
         cy.demoMemberLogin(); 
 
         cy.get('[data-cy="institution"]').click(); 
@@ -148,7 +149,7 @@ describe('ActivitySuggestion', () => {
         // check request was done
         cy.wait('@rejectActivity');
         
-        // checks if state changed to REJECTED
+        // checks if state changed to REJECTED in member
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
         .contains('AS1') 
         .parent()
@@ -156,13 +157,14 @@ describe('ActivitySuggestion', () => {
 
         cy.logout();
         
-        // checks if status changed in volunteer 
+        // login as volunteer to check if status changed to REJECTED
         cy.demoVolunteerLogin();
 
         cy.get('[data-cy="volunteerActivitySuggestions"]').click();
         
         cy.wait('@getVolunteer');
 
+        // checks if status changed to REJECTED in volunteer
         cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
         .contains('AS1') 
         .parent()
