@@ -101,6 +101,7 @@
     v-if="currentVolunteerProfile && editVolunteerProfileDialog"
     v-model="editVolunteerProfileDialog"
     v-on:save-volunteerProfile="onSaveVolunteerProfile"
+    v-on:close-volunteerProfile-dialog="onCloseVolunteerProfileDialog"
   ></volunteerProfile-dialog>
   </div>
 </template>
