@@ -33,7 +33,7 @@ public class InstitutionProfileController {
         return institutionProfileService.createInstitutionProfile(userService.getInstitution(userId).getId(), institutionProfileDto);
     }
 
-    @GetMapping()
+    @GetMapping("/profile/institutions")
     public List<InstitutionProfileDto> getAllInstitutionProfiles(Principal principal) {
         return institutionProfileService.getAllInstitutionProfiles();
     }
