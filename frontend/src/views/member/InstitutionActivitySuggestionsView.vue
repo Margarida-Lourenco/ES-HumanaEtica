@@ -13,7 +13,6 @@
         {{ institutionName() }}
       </template>
       <template v-slot:item.action="{ item }">
-        <div class="d-flex flex-row align-center">
           <v-tooltip bottom v-if="item.state === 'IN_REVIEW' || item.state === 'REJECTED'">
             <template v-slot:activator="{ on }">
               <v-icon
@@ -42,7 +41,6 @@
             </template>
             <span>Reject</span>
           </v-tooltip>
-        </div>
       </template>
       <template v-slot:top>
         <v-card-title>

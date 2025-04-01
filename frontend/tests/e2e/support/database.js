@@ -14,7 +14,7 @@ const ENROLLMENT_COLUMNS = "enrollment (id, enrollment_date_time, motivation, ac
 const PARTICIPATION_COLUMNS = "participation (id, acceptance_date, member_rating, activity_id, volunteer_id)"
 const ASSESSMENT_COLUMNS = "assessment (id, review, review_date, institution_id, volunteer_id)";
 const REPORT_COLUMNS = "report (id, justification, activity_id, volunteer_id)";
-const ACTIVITY_SUGGESTION_COLUMNS = "activity_suggestion (id, application_deadline, creation_date, description, ending_date, name, participants_number_limit, region, starting_date, state, institution_id, volunteer_id)";
+const ACTIVITY_SUGGESTION_COLUMNS = "activity_suggestion (application_deadline, creation_date, description, ending_date, name, participants_number_limit, region, starting_date, state, institution_id, volunteer_id)";
 const now = new Date();
 const tomorrow = new Date(now);
 tomorrow.setDate(now.getDate() + 1);
@@ -254,13 +254,13 @@ Cypress.Commands.add('createDatabaseInfoForVolunteerAssessments', () => {
 });
 Cypress.Commands.add('createDatabaseInfoForActivitySuggestions', () => {
   cy.task('queryDatabase',  {
-    query: "INSERT INTO " + ACTIVITY_SUGGESTION_COLUMNS + generateActivitySuggestionTuple(1, "AS1", "This is the first activity suggestion",
+    query: "INSERT INTO " + ACTIVITY_SUGGESTION_COLUMNS + generateActivitySuggestionTuple("AS1", "This is the first activity suggestion",
       now.toISOString(), inEightDays.toISOString(), inNineDays.toISOString(), 3, 1, 3),
     credentials: credentials,
   })
   
   cy.task('queryDatabase',  {
-    query: "INSERT INTO " + ACTIVITY_SUGGESTION_COLUMNS + generateActivitySuggestionTuple(2, "AS2", "This is the second activity suggestion",
+    query: "INSERT INTO " + ACTIVITY_SUGGESTION_COLUMNS + generateActivitySuggestionTuple("AS2", "This is the second activity suggestion",
       now.toISOString(), inEightDays.toISOString(), inNineDays.toISOString(), 3, 1, 3),
     credentials: credentials,
   })
@@ -314,9 +314,8 @@ function generateParticipationTuple(id, activityId, volunteerId) {
 function generateAssessmentTuple(id, review, institutionId, volunteerId) {
   return "VALUES (" + id + ", '" + review + "', '2024-02-07 18:51:37.595713', '" + institutionId + "', " + volunteerId + ")";
 }
-function generateActivitySuggestionTuple(id, name, description, deadline, start, end, participants, institutionId, volunteerId) {
+function generateActivitySuggestionTuple(name, description, deadline, start, end, participants, institutionId, volunteerId) {
   return "VALUES ('"
-    + id + "', '"
     + deadline +
     "', '2022-08-06 17:58:21.402146', '" +
     description + "', '"

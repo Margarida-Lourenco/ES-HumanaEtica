@@ -134,7 +134,6 @@
     
     editActivitySuggestion: ActivitySuggestion = new ActivitySuggestion();
   
-    // cypressCondition: boolean = false;
   
     async created() {
       this.editActivitySuggestion = new ActivitySuggestion(this.activitySuggestion);
@@ -148,7 +147,6 @@
   
     get canSave(): boolean {
       return (
-        //this.cypressCondition ||
         (!!this.editActivitySuggestion.name &&
           !!this.editActivitySuggestion.institutionId &&
           !!this.editActivitySuggestion.description &&
