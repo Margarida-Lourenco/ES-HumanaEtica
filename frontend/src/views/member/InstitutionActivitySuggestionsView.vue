@@ -13,60 +13,33 @@
         {{ institutionName() }}
       </template>
       <template v-slot:item.action="{ item }">
-        <div class="d-flex align-center justify-center">
-          <v-btn 
-            v-if="item.state === 'IN_REVIEW'" 
-            color="green" 
-            icon 
-            outlined 
-            small 
-            class="d-flex align-center" 
-            style="border-width: 1px;"
-            @click="approveActivity(item)"
-            data-cy="ApproveButton"
-          >
-            <v-icon size="15" class="mr-2">mdi-thumb-up</v-icon>
-          </v-btn>
-          
-          <v-btn 
-            v-if="item.state === 'IN_REVIEW'" 
-            color="red" 
-            icon 
-            outlined 
-            small 
-            class="d-flex align-center ml-2" 
-            style="border-width: 1px;"
-            @click="rejectActivity(item)"
-            data-cy="RejectButton"
-          >
-            <v-icon size="15" class="mr-2">mdi-thumb-down</v-icon>
-          </v-btn>
-          <v-btn 
-            v-if="item.state === 'APPROVED'" 
-            color="red" 
-            icon 
-            outlined 
-            small 
-            class="d-flex align-center" 
-            style="border-width: 1px;"
-            @click="rejectActivity(item)"
-            data-cy="RejectButton"
-          >
-            <v-icon size="15" class="mr-2">mdi-thumb-down</v-icon>
-          </v-btn>
-          <v-btn 
-            v-if="item.state === 'REJECTED'" 
-            color="green" 
-            icon 
-            outlined 
-            small 
-            class="d-flex align-center" 
-            style="border-width: 1px;"
-            @click="approveActivity(item)"
-            data-cy="ApproveButton"
-          >
-            <v-icon size="15" class="mr-2">mdi-thumb-up</v-icon>
-          </v-btn>
+        <div class="d-flex flex-row align-center">
+          <v-tooltip bottom v-if="item.state === 'IN_REVIEW' || item.state === 'REJECTED'">
+            <template v-slot:activator="{ on }">
+              <v-icon
+                v-on = "on"
+                small
+                class="mb-2 green--text action-button" 
+                @click="approveActivity(item)"
+                data-cy="ApproveButton"
+              >
+                mdi-thumb-up
+              </v-icon>
+            </template>
+          </v-tooltip>
+          <v-tooltip bottom v-if="item.state === 'IN_REVIEW' || item.state === 'APPROVED'">
+            <template v-slot:activator="{ on }">
+              <v-icon 
+                v-on = "on"
+                small 
+                class="mb-2 red--text action-button" 
+                @click="rejectActivity(item)"
+                data-cy="RejectButton"
+              >
+                mdi-thumb-down
+              </v-icon>
+            </template>
+          </v-tooltip>
         </div>
       </template>
       <template v-slot:top>
@@ -88,8 +61,6 @@ import { Component, Vue } from 'vue-property-decorator';
 import Institution from '@/models/institution/Institution';
 import RemoteServices from '@/services/RemoteServices';
 import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
-import Volunteer from '@/models/volunteer/Volunteer';
-import ActivitySuggestionDialog from './ActivitySuggestionDialog.vue';
 
 @Component({
   components: {
@@ -226,3 +197,4 @@ export default class InstitutionActivitySuggestionsView extends Vue {
   margin-top: 8px;
 }
 </style>
+
