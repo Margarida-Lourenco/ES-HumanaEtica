@@ -26,6 +26,7 @@
                 mdi-thumb-up
               </v-icon>
             </template>
+            <span>Approve</span>
           </v-tooltip>
           <v-tooltip bottom v-if="item.state === 'IN_REVIEW' || item.state === 'APPROVED'">
             <template v-slot:activator="{ on }">
@@ -39,6 +40,7 @@
                 mdi-thumb-down
               </v-icon>
             </template>
+            <span>Reject</span>
           </v-tooltip>
         </div>
       </template>
