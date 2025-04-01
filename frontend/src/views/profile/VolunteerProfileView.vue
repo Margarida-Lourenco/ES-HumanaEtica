@@ -100,7 +100,7 @@
     <volunteerProfile-dialog
     v-if="currentVolunteerProfile && editVolunteerProfileDialog"
     v-model="editVolunteerProfileDialog"
-    v-on:close-volunteerProfile-dialog="onCloseVolunteerProfileDialog"
+    v-on:save-volunteerProfile="onSaveVolunteerProfile"
   ></volunteerProfile-dialog>
   </div>
 </template>
@@ -210,6 +210,8 @@ export default class VolunteerProfileView extends Vue {
 
   onSaveVolunteerProfile(volunteerProfile: VolunteerProfile) {
     this.currentVolunteerProfile = volunteerProfile;
+    this.hasVolunteerProfile = true;
+    this.atLeastOneParticipation = this.currentVolunteerProfile.selectedParticipations.length > 0;
     this.editVolunteerProfileDialog = false;
   }
 

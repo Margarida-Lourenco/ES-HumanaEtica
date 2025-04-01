@@ -181,7 +181,6 @@ export default class VolunteerProfileDialog extends Vue {
           result = await RemoteServices.createVolunteerProfile(
           this.editVolunteerProfile)
           this.$emit('save-volunteerProfile', result);
-          this.$emit('close-volunteerProfile-dialog');
         }
       } catch (error) {
         await this.$store.dispatch('error', error);
