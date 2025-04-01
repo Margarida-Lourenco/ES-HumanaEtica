@@ -121,12 +121,6 @@ export default class VolunteerProfileDialog extends Vue {
 
   headers: object = [
     {
-      text: '',
-      value: '',
-      align: 'left',
-      width: '5%',
-    },
-    {
       text: 'Activity Name',
       value: 'activityName',
       align: 'left',
