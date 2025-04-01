@@ -1,15 +1,14 @@
 <template>
   <div class="container">
-    <!-- TODO: Add creation button here (only if there is no profile) -->
-    <div v-if="institution">
+    <div v-if="institution && institutionProfile">
       <h1>Institution: {{ institution.name }}</h1>
       <div class="text-description">
-        <p><strong>Short Description: </strong> {{ institution.shortDescription }}</p>
+        <p><strong>Short Description: </strong> {{ institutionProfile.shortDescription }}</p>
       </div>
       <div class="stats-container">
         <div class="items">
           <div ref="institutionId" class="icon-wrapper">
-            <span>{{ institution.totalMembers || 0 }}</span>
+            <span>{{ institutionProfile.totalMembers || 0 }}</span>
           </div>
           <div class="project-name">
             <p>Total Members</p>
@@ -17,7 +16,7 @@
         </div>
         <div class="items">
           <div class="icon-wrapper">
-            <span>{{ institution.totalProjects || 0 }}</span>
+            <span>{{ institutionProfile.totalProjects || 0 }}</span>
           </div>
           <div class="project-name">
             <p>Total Projects</p>
@@ -25,7 +24,7 @@
         </div>
         <div class="items">
           <div class="icon-wrapper">
-            <span>{{ institution.totalAssessments || 0 }}</span>
+            <span>{{ institutionProfile.totalAssessments || 0 }}</span>
           </div>
           <div class="project-name">
             <p>Total Assessments</p>
@@ -39,6 +38,7 @@
           <v-card class="table">
             <v-data-table
               :headers="headers"
+              :items="assessments"
               :search="search"
               disable-pagination
               :hide-default-footer="true"
@@ -67,6 +67,20 @@
     <div v-else class="no-profile">
       <h2>No institution profile found</h2>
       <p>Institution profile data is currently unavailable.</p>
+      <institution-profile-dialogue 
+        ref="profileDialog"
+        :institutionId="institutionId"
+        :hasActivator="false" 
+        @profile-created="onProfileCreated"
+      />
+      <v-btn
+        color="primary"
+        @click="openProfileDialog"
+        class="mt-4"
+        data-cy="create-institution-profile-btn"
+      >
+        Create Institution Profile
+      </v-btn>
     </div>
   </div>
 </template>
@@ -77,15 +91,20 @@ import { ISOtoString } from "../../services/ConvertDateService";
 import RemoteServices from '@/services/RemoteServices';
 import Institution from '@/models/institution/Institution';
 import Assessment from '@/models/assessment/Assessment';
+import InstitutionProfileDialogue from './InstitutionProfileDialogue.vue';
+import InstitutionProfile from '@/models/profile/InstitutionProfile';
 
 @Component({
   methods: { ISOtoString },
   components: {
+    InstitutionProfileDialogue
   }
 })
 export default class InstitutionProfileView extends Vue {
   institutionId: number = 0;
   institution: Institution | null = null;
+  institutionProfile: InstitutionProfile | null = null;
+
   assessments: any[] = [];
 
   search: string = '';
@@ -127,6 +146,7 @@ export default class InstitutionProfileView extends Vue {
     if (this.institutionId) {
       try {
         this.institution = await RemoteServices.getInstitution(this.institutionId);
+        this.institutionProfile = await RemoteServices.getInstitutionProfile(this.institutionId);
       } catch (error) {
         console.error('Error fetching institution profile:', error);
       }
@@ -140,6 +160,22 @@ export default class InstitutionProfileView extends Vue {
       } catch (error) {
         console.error('Error fetching institution assessments:', error);
       }
+    }
+  }
+  
+  openProfileDialog() {
+    const dialogRef = this.$refs.profileDialog as Vue & { openDialog: () => void };
+    if (dialogRef) {
+      dialogRef.openDialog();
+    }
+  }
+  
+  async onProfileCreated(profile: any) {
+    // Update the local state with the newly created profile
+    if (profile) {
+      this.institution = await RemoteServices.getInstitution(this.institutionId);
+      this.institutionProfile = await RemoteServices.getInstitutionProfile(this.institutionId);
+      this.assessments = await RemoteServices.getInstitutionAssessments(this.institutionId);
     }
   }
 }
