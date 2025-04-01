@@ -77,7 +77,6 @@ describe('ActivitySuggestion', () => {
         cy.demoMemberLogin(); 
         
         // intercept requests
-        cy.intercept('GET', '/activitySuggestions/member/3').as('getVolunteer');
         cy.intercept('GET', '/institutions').as('getInstitution');
         
         cy.intercept('GET', '/activitySuggestions/institution/*').as('getInstitutionActivities');
@@ -114,8 +113,6 @@ describe('ActivitySuggestion', () => {
         .should('have.length', 3)
         .eq(0)
         .should('contain', 'APPROVED');
-
-        cy.wait(2000);
                
         cy.logout();
 
@@ -123,15 +120,12 @@ describe('ActivitySuggestion', () => {
         cy.demoVolunteerLogin();
 
         cy.get('[data-cy="volunteerActivitySuggestions"]').click();
-        
         cy.wait('@getVolunteer');
 
         cy.get('[data-cy="volunteerActivitySuggestionsTable"] tbody tr')
         .contains('AS1') 
         .parent()
         .should('contain', 'APPROVED');
-
-        cy.wait(2000);
 
         cy.logout();
 
@@ -153,8 +147,6 @@ describe('ActivitySuggestion', () => {
         
         // check request was done
         cy.wait('@rejectActivity');
-
-        cy.wait(2000);
         
         // checks if state changed to REJECTED
         cy.get('[data-cy="InstitutionActivitySuggestionsTable"] tbody tr')
@@ -164,6 +156,7 @@ describe('ActivitySuggestion', () => {
 
         cy.logout();
         
+        // checks if status changed in volunteer 
         cy.demoVolunteerLogin();
 
         cy.get('[data-cy="volunteerActivitySuggestions"]').click();
@@ -174,8 +167,6 @@ describe('ActivitySuggestion', () => {
         .contains('AS1') 
         .parent()
         .should('contain', 'REJECTED');
-
-        cy.wait(2000);
 
         cy.logout();
     });
