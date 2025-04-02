@@ -92,6 +92,24 @@ describe('VolunteerProfile', () => {
     cy.logout();
   });
 
+  it('checking total participations count', () => {
+    cy.createDatabaseInfoForExistingVolunteerProfile();
+
+    cy.demoVolunteerLogin()
+
+    // intercept create volunteer profile request 
+    cy.intercept('POST', '/profile/volunteer').as('volunteerProfile');
+    cy.intercept('GET', '/participations/volunteer').as('getParticipations');
+ 
+    // go to the volunteer profile page
+    cy.get('[data-cy="profiles"]').click();
+    cy.get('[data-cy="volunteer-profile"]').click();
+
+    cy.get('[data-cy="totalParticipations"]').should('contain', "4") 
+
+    cy.logout();
+  });
+  
   it('view profile as a non authenticated user', () => {
 
     cy.createDatabaseInfoForExistingVolunteerProfile();

@@ -29,7 +29,7 @@
         <div class="stats-container">
           <div class="items">
             <div ref="volunteerId" class="icon-wrapper">
-              <span>{{ currentVolunteerProfile?.numTotalParticipations }}</span>
+              <span data-cy="totalParticipations">{{ currentVolunteerProfile?.numTotalParticipations }}</span>
             </div>
             <div class="project-name">
               <p>Total Participations</p>
