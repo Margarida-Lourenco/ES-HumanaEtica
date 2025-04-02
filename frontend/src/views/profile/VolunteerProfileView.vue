@@ -160,9 +160,9 @@ export default class VolunteerProfileView extends Vue {
     await this.$store.dispatch('loading');
 
     try {
-      let userId = this.$store.getters.getUser.id;
+      let userId = this.$route.params.id;
       this.activities = await RemoteServices.getActivities();
-      this.currentVolunteerProfile = await RemoteServices.getVolunteerProfile(userId);
+      this.currentVolunteerProfile = await RemoteServices.getVolunteerProfile(Number(userId));
       
       if (this.currentVolunteerProfile != null) {
         

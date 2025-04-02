@@ -155,7 +155,7 @@ export default class ProfilesListView extends Vue {
 
   viewProfile(volunteer: VolunteerProfile) {
     this.$store.dispatch("setVolunteerProfile", volunteer);
-    this.$router.push({ name: "volunteer-profile" });
+    this.$router.push({ name: "volunteer-profile", params: { id: `${volunteer.volunteer.id}` } });
   }
 }
 
