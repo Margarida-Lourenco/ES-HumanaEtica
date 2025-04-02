@@ -39,7 +39,7 @@ describe('VolunteerProfile', () => {
   it('create volunteer profile with participations', () => {
     const SHORT_BIO = 'I am a volunteer';
 
-    cy.createDatabaseInfoForVolunteerProfile();
+    cy.createDatabaseInfoForCreationOfVolunteerProfile();
 
     cy.demoVolunteerLogin()
 
