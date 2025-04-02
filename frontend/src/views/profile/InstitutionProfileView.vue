@@ -16,7 +16,7 @@
         </div>
         <div class="items">
           <div class="icon-wrapper">
-            <span>{{ institutionProfile.totalProjects || 0 }}</span>
+            <span>{{ institutionProfile.totalActivities || 0 }}</span>
           </div>
           <div class="project-name">
             <p>Total Projects</p>
@@ -24,7 +24,23 @@
         </div>
         <div class="items">
           <div class="icon-wrapper">
+            <span>{{ institutionProfile.totalVolunteers || 0 }}</span>
+          </div>
+          <div class="project-name">
+            <p>Total Assessments</p>
+          </div>
+        </div>
+        <div class="items">
+          <div class="icon-wrapper">
             <span>{{ institutionProfile.totalAssessments || 0 }}</span>
+          </div>
+          <div class="project-name">
+            <p>Total Assessments</p>
+          </div>
+        </div>
+        <div class="items">
+          <div class="icon-wrapper">
+            <span>{{ institutionProfile.averageRating || 0 }}</span>
           </div>
           <div class="project-name">
             <p>Total Assessments</p>
