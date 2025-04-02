@@ -11,6 +11,7 @@
         disable-pagination
         :hide-default-footer="true"
         :mobile-breakpoint="0"
+        data-cy="volunteerProfileListView"
       >
         <template v-slot:item.volunteer.creationDate="{ item }">
           {{ ISOtoString(item.volunteer.creationDate) }}

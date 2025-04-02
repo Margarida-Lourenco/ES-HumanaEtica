@@ -83,12 +83,43 @@ describe('VolunteerProfile', () => {
     cy.get('[data-cy="shortBio"]').should('contain', "Short Bio: ", SHORT_BIO)
 
     cy.get('[data-cy="participationsViewTable"] tbody tr')
-    .should('have.length', 2) // two rows -> two participations ; not sure if search bar counts for this, assuming it doesn't
+    .should('have.length', 2) // two rows -> two participations
 
     // check the first row of the table
     cy.get('[data-cy="participationsViewTable"] tbody tr')
       .eq(0).children().should('have.length', 4) // four columns -> ActivityName, InstitutionName, Rating, Review
 
     cy.logout();
+  });
+
+  it('view profile as a non authenticated user', () => {
+
+    cy.createDatabaseInfoForExistingVolunteerProfile();
+
+    // intercept create volunteer profile request 
+    cy.intercept('POST', '/profile/volunteer').as('volunteerProfile');
+    cy.intercept('GET', '/participations/volunteer').as('getParticipations');
+
+    cy.visit('/'); // go to the home page
+
+    // go to the volunteer profile page
+    cy.get('[data-cy="profiles"]').click();
+    cy.get('[data-cy="view-profiles"]').click();
+
+    cy.get('[data-cy="volunteerProfileListView"] tbody tr')
+    .eq(0)
+    .children()
+    .eq(4)
+    .click(); 
+
+    cy.get('[data-cy="shortBio"]').should('contain', "Short Bio: ", "I am a volunteer ")
+
+    cy.get('[data-cy="participationsViewTable"] tbody tr')
+    .should('have.length', 2) // two rows -> two participations
+
+    // check the first row of the table
+    cy.get('[data-cy="participationsViewTable"] tbody tr')
+      .eq(0).children().should('have.length', 4) // four columns -> ActivityName, InstitutionName, Rating, Review
+
   });
 });
