@@ -135,12 +135,17 @@ export default class InstitutionProfileView extends Vue {
 
     try {
       this.currentUser = this.$store.getters.getUser;
-      
       if (this.currentUser && this.currentUser.id) {
-        await this.fetchInstitutionProfile
+        await this.fetchInstitutionProfile();
       } else {
         console.error('No user found in store');
         await this.$store.dispatch('error', 'User not authenticated');
+      }
+      if (this.institutionId) {
+        await this.fetchInstitutionAssessments();
+      } else {
+        console.error('No institution ID found');
+        await this.$store.dispatch('error', 'Institution ID not found');
       }
     } catch (error) {
       await this.$store.dispatch('error', error);
@@ -151,9 +156,11 @@ export default class InstitutionProfileView extends Vue {
   async fetchInstitutionProfile() {
     try {
       this.institution = await RemoteServices.getInstitution(this.currentUser.id);
-      if (this.institution.id) {
+      if (this.institution && this.institution.id) {
         this.institutionId = this.institution.id;
         this.institutionProfile = await RemoteServices.getInstitutionProfile(this.institutionId);
+      } else {
+        throw new Error('Institution or Institutiion ID not found');
       }
     } catch (error) {
       console.error('Error fetching institution profile:', error);
@@ -180,9 +187,7 @@ export default class InstitutionProfileView extends Vue {
   async onProfileCreated(profile: any) {
     // Update the local state with the newly created profile
     if (profile) {
-      this.institution = await RemoteServices.getInstitution(this.currentUser.id);
-      this.institutionProfile = await RemoteServices.getInstitutionProfile(this.institutionId);
-      this.assessments = await RemoteServices.getInstitutionAssessments(this.institutionId);
+      await this.fetchInstitutionProfile();
     }
   }
 }
