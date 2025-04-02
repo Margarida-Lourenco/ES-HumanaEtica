@@ -16,6 +16,7 @@ import Participation from '@/models/participation/Participation';
 import Assessment from '@/models/assessment/Assessment';
 import Report from '@/models/report/Report';
 import VolunteerProfile from '@/models/profile/VolunteerProfile';
+import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
 
 const httpClient = axios.create();
 httpClient.defaults.timeout = 100000;
@@ -810,6 +811,61 @@ export default class RemoteServices {
       });
   }
 
+  // Activity Suggestion Controller
+
+  static async getActivitySuggestionsVolunteer(volunteerId: number): Promise<ActivitySuggestion[]> {
+    return httpClient
+      .get(`/activitySuggestions/volunteer/${volunteerId}`)
+      .then((response) => {
+        return response.data.map((activitySuggestion: any) => {
+          return new ActivitySuggestion(activitySuggestion);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async getActivitySuggestions(institutionId: number): Promise<ActivitySuggestion[]> {
+    return httpClient
+      .get(`/activitySuggestions/institution/${institutionId}`)
+      .then((response) => {
+        return response.data.map((activitySuggestion: any) => {
+          return new ActivitySuggestion(activitySuggestion);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async createSuggestion(institutionId: number, activitySuggestion: ActivitySuggestion) {
+    return httpClient
+      .post(`/activitySuggestions/institution/${institutionId}`, activitySuggestion)
+      .then((response) => {
+        return new ActivitySuggestion(response.data);
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async approveActivitySuggestion(activitySuggestionId: number) {
+    return httpClient
+      .put(`/activitySuggestions/${activitySuggestionId}/approve`)
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+  
+  static async rejectActivitySuggestion(activitySuggestionId: number) {
+    return httpClient
+      .put(`/activitySuggestions/${activitySuggestionId}/reject`)
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
   // Volunteer Profile Controller
 
   static async createVolunteerProfile(volunteerProfile: VolunteerProfile) {
@@ -822,7 +878,7 @@ export default class RemoteServices {
         throw Error(await this.errorMessage(error));
       });
   }
-  
+
   static async getVolunteerProfile(volunteerId: number): Promise<VolunteerProfile | null> {
     return httpClient
       .get(`/profile/volunteer/${volunteerId}`) 
@@ -843,13 +899,11 @@ export default class RemoteServices {
     return httpClient
       .get(`/profile/volunteers`)
       .then((response) => {
-        console.log("response", response.data);
         return response.data.map((volunteerProfile: any) => {
           return new VolunteerProfile(volunteerProfile);
         });
       })
       .catch(async (error) => {
-        console.error("Error fetching volunteer profiles:", error);
         throw Error(await this.errorMessage(error));
       });
   }  

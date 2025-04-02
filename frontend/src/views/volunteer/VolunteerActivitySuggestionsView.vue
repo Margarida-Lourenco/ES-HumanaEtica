@@ -7,6 +7,7 @@
       disable-pagination
       :hide-default-footer="true"
       :mobile-breakpoint="0"
+      data-cy="volunteerActivitySuggestionsTable"
     >
       <template v-slot:top>
         <v-card-title>
@@ -17,28 +18,56 @@
             class="mx-2"
           />
           <v-spacer />
+          <v-btn color="primary" dark @click="newActivitySuggestion" data-cy="newActivitySuggestion"
+            >New Activity Suggestion</v-btn
+          >
         </v-card-title>
       </template>
+      
     </v-data-table>
+    <activitySuggestion-dialog
+      v-if="currentActivitySuggestion && editActivitySuggestionDialog"
+      v-model="editActivitySuggestionDialog"
+      :institutions="institutions"
+      v-on:save-activity-suggestion="onSaveActivitySuggestion"
+      v-on:close-activitySuggestion-dialog="onCloseActivitySuggestionDialog"
+    />
   </v-card>
 </template>
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
+import Volunteer from '@/models/volunteer/Volunteer';
+import ActivitySuggestionDialog from './ActivitySuggestionDialog.vue';
+import Institution from '@/models/institution/Institution';
+import RemoteServices from '@/services/RemoteServices';
+
 
 @Component({
   components: {
+    ActivitySuggestionDialog,
   },
 })
 export default class VolunteerActivitySuggestionsView extends Vue {
-  //activitySuggestions: ActivitySuggestion[] = []; // TODO: this is the object that will be used to fill in the table
+  activitySuggestions: ActivitySuggestion[] = []; 
+  volunteer: Volunteer = new Volunteer();
+  institutions: Institution[] = [];
   search: string = '';
+  currentActivitySuggestion: ActivitySuggestion | null = null;
+  editActivitySuggestionDialog: boolean = false;
   headers: object = [
     {
       text: 'Name',
       value: 'name',
       align: 'left',
       width: '10%',
+    },
+    {
+      text: 'Institution',
+      value: 'institutionName',
+      align: 'left',
+      width: '10%', 
     },
     {
       text: 'Description',
@@ -93,11 +122,33 @@ export default class VolunteerActivitySuggestionsView extends Vue {
   async created() {
     await this.$store.dispatch('loading');
     try {
-      // TODO
+      let userId = this.$store.getters.getUser.id;
+      this.activitySuggestions = await RemoteServices.getActivitySuggestionsVolunteer(
+        userId ?? 0,
+      );
+      this.institutions = await RemoteServices.getInstitutions();
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
+  }
+
+  newActivitySuggestion() {
+    this.currentActivitySuggestion = new ActivitySuggestion();
+    this.editActivitySuggestionDialog = true;
+  }
+
+  onCloseActivitySuggestionDialog() {
+    this.currentActivitySuggestion = null;
+    this.editActivitySuggestionDialog = false;
+  }
+
+  onSaveActivitySuggestion(activitySuggestion: ActivitySuggestion) {
+    console.log(this.currentActivitySuggestion)
+    this.activitySuggestions.unshift(activitySuggestion);
+
+    this.currentActivitySuggestion = null;
+    this.editActivitySuggestionDialog = false;
   }
 }
 </script>

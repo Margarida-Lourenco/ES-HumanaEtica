@@ -1,6 +1,7 @@
 package pt.ulisboa.tecnico.socialsoftware.humanaethica.activitysuggestion.dto;
 
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.activitysuggestion.domain.ActivitySuggestion;
+import pt.ulisboa.tecnico.socialsoftware.humanaethica.institution.domain.Institution;
 import pt.ulisboa.tecnico.socialsoftware.humanaethica.utils.DateHandler;
 
 public class ActivitySuggestionDto {
@@ -16,6 +17,7 @@ public class ActivitySuggestionDto {
     private String state;
 
     private Integer institutionId;
+    private String institutionName;
     private Integer volunteerId;
 
     public ActivitySuggestionDto() {
@@ -33,6 +35,7 @@ public class ActivitySuggestionDto {
         setParticipantsNumberLimit(activitySuggestion.getParticipantsNumberLimit());
         setState(activitySuggestion.getState().name());
         setInstitutionId(activitySuggestion.getInstitution().getId());
+        setInstitutionName(activitySuggestion.getInstitution().getName());
         setVolunteerId(activitySuggestion.getVolunteer().getId());
     }
 
@@ -132,6 +135,14 @@ public class ActivitySuggestionDto {
         this.volunteerId = volunteerId;
     }
 
+    public String getInstitutionName() {
+        return institutionName;
+    }
+
+    public void setInstitutionName(String institutionName) {
+        this.institutionName = institutionName;
+    }
+
     @Override
     public String toString() {
         return "ActivitySuggestionDto{" +
@@ -145,6 +156,8 @@ public class ActivitySuggestionDto {
                 ", endingDate='" + endingDate + '\'' +
                 ", participantsNumberLimit=" + participantsNumberLimit +
                 ", state='" + state + '\'' +
+                ", institutionName='" + institutionName + '\'' +
+                ", institutionId='" + institutionId + '\'' +
                 '}';
     }
 }
