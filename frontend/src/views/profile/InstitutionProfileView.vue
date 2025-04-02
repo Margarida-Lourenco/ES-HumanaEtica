@@ -83,12 +83,6 @@
     <div v-else class="no-profile">
       <h2>No institution profile found</h2>
       <p>Institution profile data is currently unavailable.</p>
-      <institution-profile-dialogue 
-        ref="profileDialogue"
-        :institutionId="institutionId"
-        :hasActivator="false" 
-        @profile-created="onProfileCreated"
-      />
       <v-btn
         color="primary"
         @click="openProfileDialogue"
@@ -98,6 +92,15 @@
         Create Institution Profile
       </v-btn>
     </div>
+    
+    <!-- Render dialog component only when it's needed -->
+    <institution-profile-dialogue 
+      v-if="showProfileDialogue"
+      ref="profileDialogue"
+      :institutionId="institutionId"
+      :hasActivator="false" 
+      @profile-created="onProfileCreated"
+    />
   </div>
 </template>
 
@@ -121,9 +124,9 @@ export default class InstitutionProfileView extends Vue {
   institution: Institution | null = null;
   institutionProfile: InstitutionProfile | null = null;
   currentUser: any = null;
+  showProfileDialogue: boolean = false;
 
   assessments: any[] = [];
-
   search: string = '';
   headers: object = [
     {
@@ -191,10 +194,13 @@ export default class InstitutionProfileView extends Vue {
   }
   
   openProfileDialogue() {
-    const dialogueRef = this.$refs.profileDialogue as Vue & { openDialogue: () => void };
-    if (dialogueRef) {
-      dialogueRef.openDialogue();
-    }
+    this.showProfileDialogue = true;
+    this.$nextTick(() => {
+      const dialogueRef = this.$refs.profileDialogue as Vue & { openDialogue: () => void };
+      if (dialogueRef) {
+        dialogueRef.openDialogue();
+      }
+    });
   }
   
   async onProfileCreated(profile: any) {
@@ -202,6 +208,7 @@ export default class InstitutionProfileView extends Vue {
     if (profile) {
       await this.fetchInstitutionProfile();
     }
+    this.showProfileDialogue = false;
   }
 }
 </script>
