@@ -496,7 +496,7 @@ export default class RemoteServices {
     institutionProfile: InstitutionProfile,
   ): Promise<InstitutionProfile> {
     return httpClient
-      .post(`/profile/institution/`, institutionProfile)
+      .post(`/profile/institution`, institutionProfile)
       .then((response) => {
           return new InstitutionProfile(response.data);
 
@@ -508,7 +508,7 @@ export default class RemoteServices {
  
   static async createInstitutionProfile(profileData: any): Promise<InstitutionProfile> {
     return httpClient
-      .post('/profile/institution/create', profileData)
+      .post('/profile/institution', profileData)
       .then((response) => {
         return new InstitutionProfile(response.data);
       })
