@@ -104,6 +104,7 @@ export default class InstitutionProfileView extends Vue {
   institutionId: number = 0;
   institution: Institution | null = null;
   institutionProfile: InstitutionProfile | null = null;
+  currentUser: any = null;
 
   assessments: any[] = [];
 
@@ -133,9 +134,14 @@ export default class InstitutionProfileView extends Vue {
     await this.$store.dispatch('loading');
 
     try {
-      this.institutionId = Number(this.$route.params.id);
-      await this.fetchInstitutionProfile();
-      await this.fetchInstitutionAssessments();
+      this.currentUser = this.$store.getters.getUser;
+      
+      if (this.currentUser && this.currentUser.id) {
+        await this.fetchInstitutionProfile
+      } else {
+        console.error('No user found in store');
+        await this.$store.dispatch('error', 'User not authenticated');
+      }
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
@@ -143,13 +149,14 @@ export default class InstitutionProfileView extends Vue {
   }
 
   async fetchInstitutionProfile() {
-    if (this.institutionId) {
-      try {
-        this.institution = await RemoteServices.getInstitution(this.institutionId);
+    try {
+      this.institution = await RemoteServices.getInstitution(this.currentUser.id);
+      if (this.institution.id) {
+        this.institutionId = this.institution.id;
         this.institutionProfile = await RemoteServices.getInstitutionProfile(this.institutionId);
-      } catch (error) {
-        console.error('Error fetching institution profile:', error);
       }
+    } catch (error) {
+      console.error('Error fetching institution profile:', error);
     }
   }
 
@@ -173,7 +180,7 @@ export default class InstitutionProfileView extends Vue {
   async onProfileCreated(profile: any) {
     // Update the local state with the newly created profile
     if (profile) {
-      this.institution = await RemoteServices.getInstitution(this.institutionId);
+      this.institution = await RemoteServices.getInstitution(this.currentUser.id);
       this.institutionProfile = await RemoteServices.getInstitutionProfile(this.institutionId);
       this.assessments = await RemoteServices.getInstitutionAssessments(this.institutionId);
     }
