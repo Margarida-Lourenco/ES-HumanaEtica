@@ -48,7 +48,7 @@
         </div>
      </div>
 
-      <div>
+      <div v-if="assessments.length > 0">
         <h2>Selected Assessments</h2>
         <div>
           <v-card class="table">
