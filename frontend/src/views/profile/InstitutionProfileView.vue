@@ -68,14 +68,14 @@
       <h2>No institution profile found</h2>
       <p>Institution profile data is currently unavailable.</p>
       <institution-profile-dialogue 
-        ref="profileDialog"
+        ref="profileDialogue"
         :institutionId="institutionId"
         :hasActivator="false" 
         @profile-created="onProfileCreated"
       />
       <v-btn
         color="primary"
-        @click="openProfileDialog"
+        @click="openProfileDialogue"
         class="mt-4"
         data-cy="create-institution-profile-btn"
       >
@@ -135,6 +135,8 @@ export default class InstitutionProfileView extends Vue {
 
     try {
       this.currentUser = this.$store.getters.getUser;
+      this.institutionId = Number(this.$route.params.id);
+
       if (this.currentUser && this.currentUser.id) {
         await this.fetchInstitutionProfile();
       } else {
@@ -155,13 +157,8 @@ export default class InstitutionProfileView extends Vue {
 
   async fetchInstitutionProfile() {
     try {
-      this.institution = await RemoteServices.getInstitution(this.currentUser.id);
-      if (this.institution && this.institution.id) {
-        this.institutionId = this.institution.id;
-        this.institutionProfile = await RemoteServices.getInstitutionProfile(this.institutionId);
-      } else {
-        throw new Error('Institution or Institutiion ID not found');
-      }
+            this.institution = await RemoteServices.getInstitution(this.currentUser.id);
+      this.institutionProfile = await RemoteServices.getInstitutionProfile(this.institutionId);
     } catch (error) {
       console.error('Error fetching institution profile:', error);
     }
@@ -177,10 +174,10 @@ export default class InstitutionProfileView extends Vue {
     }
   }
   
-  openProfileDialog() {
-    const dialogRef = this.$refs.profileDialog as Vue & { openDialog: () => void };
-    if (dialogRef) {
-      dialogRef.openDialog();
+  openProfileDialogue() {
+    const dialogueRef = this.$refs.profileDialogue as Vue & { openDialogue: () => void };
+    if (dialogueRef) {
+      dialogueRef.openDialogue();
     }
   }
   

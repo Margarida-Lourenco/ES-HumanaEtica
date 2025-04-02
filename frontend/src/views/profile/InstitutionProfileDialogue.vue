@@ -130,9 +130,9 @@ export default class InstitutionProfileDialogue extends Vue {
     }
   }
 
-  // Method to open dialog from parent component
-  openDialog(): void {
+  openDialogue(): void {
     this.dialog = true;
+    this.fetchAvailableAssessments();
   }
 
   closeDialog() {
