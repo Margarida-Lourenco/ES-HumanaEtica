@@ -2,15 +2,44 @@ describe('VolunteerProfile', () => {
   beforeEach(() => {
     cy.deleteAllButArs();
     cy.createDemoEntities();
-    cy.createDatabaseInfoForVolunteerProfile();
   });
 
   afterEach(() => {
     cy.deleteAllButArs();
   }); 
-  
-  it('create volunteer profile', () => {
+
+  it('create volunteer profile with no participations', () => {
     const SHORT_BIO = 'I am a volunteer';
+  
+    cy.demoVolunteerLogin()
+
+    // intercept create volunteer profile request 
+    cy.intercept('POST', '/profile/volunteer').as('volunteerProfile');
+
+    // go to the volunteer profile page
+    cy.get('[data-cy="profiles"]').click();
+    cy.get('[data-cy="volunteer-profile"]').click();
+    cy.get('[data-cy="newVolunteerProfile"]').click();
+
+    // fill in the short bio field
+    cy.get('[data-cy="shortBioInput"]').type(SHORT_BIO);
+
+   // click the create button
+   cy.get('[data-cy="createButton"]').click();
+
+   // check request was done
+   cy.wait('@volunteerProfile');
+   
+   // check results
+   cy.get('[data-cy="shortBio"]').should('contain', "Short Bio: ", SHORT_BIO);
+
+   cy.logout();
+  });
+  
+  it('create volunteer profile with participations', () => {
+    const SHORT_BIO = 'I am a volunteer';
+
+    cy.createDatabaseInfoForVolunteerProfile();
 
     cy.demoVolunteerLogin()
 
