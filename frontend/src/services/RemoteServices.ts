@@ -478,7 +478,7 @@ export default class RemoteServices {
     institutionId: number,
   ): Promise<InstitutionProfile | null> {
     return httpClient
-      .get(`/profiles/institution/${institutionId}`)
+      .get(`/profile/institution/${institutionId}`)
       .then((response) => {
         if (response.data) {
           return new InstitutionProfile(response.data);
