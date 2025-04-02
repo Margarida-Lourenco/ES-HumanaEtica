@@ -12,7 +12,7 @@
     <div v-if="hasVolunteerProfile">
       <h1>Volunteer: {{ currentVolunteerProfile?.volunteer.name }} </h1>
       <div class="text-description">
-        <p><strong>Short Bio: </strong> {{ currentVolunteerProfile?.shortBio }}</p>
+        <p data-cy="shortBio"><strong>Short Bio: </strong> {{ currentVolunteerProfile?.shortBio }}</p>
       </div>
 
       <div class="grid-container">
@@ -68,6 +68,7 @@
               disable-pagination
               :hide-default-footer="true"
               :mobile-breakpoint="0"
+              data-cy="participationsViewTable"
             >
               <template v-slot:item.activityName="{ item }">
                 {{ activityName(item) }}

@@ -34,6 +34,7 @@
                 class="elevation-1"
                 item-value="id" 
                 show-select
+                data-cy="participationsDialogTable"
               >
                 <template v-slot:item.activityName="{ item }">
                   {{ activityName(item) }}
