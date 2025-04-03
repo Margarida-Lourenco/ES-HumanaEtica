@@ -40,7 +40,7 @@
         </div>
         <div class="items">
           <div class="icon-wrapper">
-            <span>{{ institutionProfile.averageRating || 0 }}</span>
+            <span>{{ institutionProfile.averageRating ? Number(institutionProfile.averageRating).toFixed(2) : 0 }}</span>
           </div>
           <div class="project-name">
             <p>Average Rating</p>
