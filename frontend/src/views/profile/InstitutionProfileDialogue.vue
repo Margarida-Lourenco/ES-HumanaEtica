@@ -77,6 +77,7 @@ import { Component, Prop, Vue, Watch, Emit } from 'vue-property-decorator';
 import RemoteServices from '@/services/RemoteServices';
 import Institution from '@/models/institution/Institution';
 import Assessment from '@/models/assessment/Assessment';
+import InstitutionProfile from '@/models/profile/InstitutionProfile';
 import { ISOtoString } from "@/services/ConvertDateService";
 
 @Component({
@@ -91,6 +92,8 @@ export default class InstitutionProfileDialogue extends Vue {
   availableAssessments: Assessment[] = [];
   selectedAssessments: Assessment[] = [];
   search: string = '';
+  editInstitutionProfile: InstitutionProfile = new InstitutionProfile();
+  institution: Institution = new Institution();
   
   headers = [
     {
@@ -121,6 +124,8 @@ export default class InstitutionProfileDialogue extends Vue {
 
   async created() {
     await this.fetchAvailableAssessments();
+    this.institution = await RemoteServices.getInstitution(this.$store.getters.getUser.id);
+    this.editInstitutionProfile = new InstitutionProfile();
   }
 
   async fetchAvailableAssessments() {
@@ -133,6 +138,7 @@ export default class InstitutionProfileDialogue extends Vue {
 
   openDialogue(): void {
     this.dialog = true;
+    this.editInstitutionProfile = new InstitutionProfile();
     this.fetchAvailableAssessments();
   }
 
@@ -140,21 +146,28 @@ export default class InstitutionProfileDialogue extends Vue {
     this.dialog = false;
     this.shortDescription = '';
     this.selectedAssessments = [];
+    this.editInstitutionProfile = new InstitutionProfile();
   }
 
   async createProfile() {
     if (!this.isFormValid) return;
-    
+
     try {
-      const profileData = {
-        institutionId: this.institutionId,
-        shortDescription: this.shortDescription,
-        assessmentIds: this.selectedAssessments.map(assessment => assessment.id)
-      };
-      
-      const createdProfile = await RemoteServices.createInstitutionProfile(profileData);
-      this.profileCreated(createdProfile);
-      this.closeDialog();
+        if (!this.institution) {
+            console.error('No institution found in store');
+            return;
+        }
+        this.editInstitutionProfile.institution = this.institution;
+        this.editInstitutionProfile.id = this.institution.id;
+        this.editInstitutionProfile.name = this.institution.name;
+        this.editInstitutionProfile.shortDescription = this.shortDescription;
+        this.editInstitutionProfile.selectedAssessments = this.selectedAssessments;
+
+        console.log('Creating institution profile with data:', this.editInstitutionProfile);
+
+        const createdProfile = await RemoteServices.createInstitutionProfile(this.editInstitutionProfile);
+        this.profileCreated(createdProfile);
+        this.closeDialog();
     } catch (error) {
       console.error('Error creating institution profile:', error);
     }
