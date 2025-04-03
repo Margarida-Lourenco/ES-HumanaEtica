@@ -11,12 +11,22 @@
         disable-pagination
         :hide-default-footer="true"
         :mobile-breakpoint="0"
+        data-cy="volunteerProfileListView"
       >
         <template v-slot:item.volunteer.creationDate="{ item }">
           {{ ISOtoString(item.volunteer.creationDate) }}
         </template>
         <template v-slot:item.volunteer.lastAccess="{ item }">
           {{ ISOtoString(item.volunteer.lastAccess) }}
+        </template>
+        <template v-slot:item.action="{ item }">
+          <v-btn 
+            icon 
+            color="grey darken-1" 
+            @click="viewProfile(item)"
+          >
+            <v-icon>mdi-eye</v-icon>
+          </v-btn>
         </template>
         <template v-slot:top>
           <v-card-title>
@@ -31,7 +41,7 @@
       </v-data-table>
     </v-card>
     <!-- Institution Profiles -->
-    <v-card class="table">
+    <!-- <v-card class="table">
       <v-card-title>
         <h2>Institution Profiles</h2>
       </v-card-title>
@@ -57,19 +67,21 @@
           </v-card-title>
         </template>
       </v-data-table>
-    </v-card>
+    </v-card> -->
   </div>
 </template>
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 import { ISOtoString } from "../../services/ConvertDateService";
+import VolunteerProfile from "@/models/profile/VolunteerProfile";
+import RemoteServices from '@/services/RemoteServices';
 
 @Component({
   methods: { ISOtoString }
 })
 export default class ProfilesListView extends Vue {
-  //volunteerProfiles: VolunteerProfile[] = []; // TODO: this is the object that will be used to fill in the table
+  volunteerProfiles: VolunteerProfile[] = []; // TODO: this is the object that will be used to fill in the table
   //institutionProfiles: InstitutionProfile[] = []; // TODO: this is the object that will be used to fill in the table
 
   search: string = '';
@@ -135,13 +147,19 @@ export default class ProfilesListView extends Vue {
   async created() {
     await this.$store.dispatch('loading');
     try {
-      // TODO
+      this.volunteerProfiles = await RemoteServices.getVolunteerProfiles();
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
     await this.$store.dispatch('clearLoading');
   }
+
+  viewProfile(volunteer: VolunteerProfile) {
+    this.$store.dispatch("setVolunteerProfile", volunteer);
+    this.$router.push({ name: "volunteer-profile", params: { id: `${volunteer.volunteer.id}` } });
+  }
 }
+
 </script>
 
 <style lang="scss" scoped></style>

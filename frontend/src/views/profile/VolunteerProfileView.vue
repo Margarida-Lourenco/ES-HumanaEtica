@@ -1,33 +1,74 @@
 <template>
   <div class="container">
-    <!-- TODO: Add creation button here (only if there is no profile) -->
-    <div>
-      <h1>Volunteer: SHOW VOLUNTEER NAME HERE</h1>
+
+    <h1 v-if="!hasVolunteerProfile">Volunteer Profile</h1>
+    <p v-if="!hasVolunteerProfile" style="color: rgb(112, 128, 144); margin-top: 50px;">
+        You haven't created your profile yet! Please create your profile to get started.
+    </p>
+    <v-btn v-if="!hasVolunteerProfile" color="primary" dark @click="newVolunteerProfile" data-cy="newVolunteerProfile"
+      >Create My Profile </v-btn
+    >
+
+    <div v-if="hasVolunteerProfile">
+      <h1>Volunteer: {{ currentVolunteerProfile?.volunteer.name }} </h1>
       <div class="text-description">
-        <p><strong>Short Bio: </strong> SHOW SHORT BIO HERE</p>
+        <p data-cy="shortBio"><strong>Short Bio: </strong> {{ currentVolunteerProfile?.shortBio }}</p>
+      </div>
+
+      <div class="grid-container">
+        <div class="stats-container">
+          <div class="items">
+            <div ref="volunteerId" class="icon-wrapper">
+              <span>{{ currentVolunteerProfile?.numTotalEnrollments }}</span>
+            </div>
+            <div class="project-name">
+              <p>Total Enrollments</p>
+            </div>
+          </div>
+        </div>
+        <div class="stats-container">
+          <div class="items">
+            <div ref="volunteerId" class="icon-wrapper">
+              <span data-cy="totalParticipations">{{ currentVolunteerProfile?.numTotalParticipations }}</span>
+            </div>
+            <div class="project-name">
+              <p>Total Participations</p>
+            </div>
+          </div>
+        </div>
+        <div class="stats-container">
+          <div class="items">
+            <div ref="volunteerId" class="icon-wrapper">
+              <span>{{ currentVolunteerProfile?.numTotalAssessments }}</span>
+            </div>
+            <div class="project-name">
+              <p>Total Assessments</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="stats-container">
         <div class="items">
           <div ref="volunteerId" class="icon-wrapper">
-            <span>42</span>
+            <span>{{ currentVolunteerProfile?.averageRating.toFixed(2) }}</span>
           </div>
           <div class="project-name">
-            <p>Total Enrollments</p>
+            <p>Average Rating</p>
           </div>
         </div>
-        <!-- TODO: Change 42 above and add other fields here -->
       </div>
-
-      <div>
+    <div>
         <h2>Selected Participations</h2>
-        <div>
+        <div v-if="atLeastOneParticipation">
           <v-card class="table">
             <v-data-table
               :headers="headers"
               :search="search"
+              :items="currentVolunteerProfile?.selectedParticipations"
               disable-pagination
               :hide-default-footer="true"
               :mobile-breakpoint="0"
+              data-cy="participationsViewTable"
             >
               <template v-slot:item.activityName="{ item }">
                 {{ activityName(item) }}
@@ -52,8 +93,17 @@
             </v-data-table>
           </v-card>
         </div>
+        <div v-else style="color: rgb(112, 128, 144); margin-top: 50px;">
+          <p>You haven't selected any participations yet!</p>
+        </div>
       </div>
     </div>
+    <volunteerProfile-dialog
+    v-if="currentVolunteerProfile && editVolunteerProfileDialog"
+    v-model="editVolunteerProfileDialog"
+    v-on:save-volunteerProfile="onSaveVolunteerProfile"
+    v-on:close-volunteerProfile-dialog="onCloseVolunteerProfileDialog"
+  ></volunteerProfile-dialog>
   </div>
 </template>
 
@@ -62,17 +112,23 @@ import { Component, Vue } from 'vue-property-decorator';
 import RemoteServices from "@/services/RemoteServices";
 import Participation from "@/models/participation/Participation";
 import Activity from "@/models/activity/Activity";
+import VolunteerProfile from "@/models/profile/VolunteerProfile";
+import VolunteerProfileDialog from "@/views/profile/VolunteerProfileDialog.vue";
 
 @Component({
   components: {
+    'volunteerProfile-dialog': VolunteerProfileDialog,
   }
 })
 export default class VolunteerProfileView extends Vue {
-  userId: number = 0;
-
+  hasVolunteerProfile: boolean = true;
+  atLeastOneParticipation: boolean = false;
+  selectedParticipations: Participation[] = [];
   activities: Activity[] = [];
 
   search: string = '';
+  currentVolunteerProfile: VolunteerProfile | null = null;
+  editVolunteerProfileDialog: boolean = false;
   headers: object = [
     {
       text: 'Activity Name',
@@ -104,10 +160,20 @@ export default class VolunteerProfileView extends Vue {
     await this.$store.dispatch('loading');
 
     try {
-      this.userId = Number(this.$route.params.id);
+      let userId = this.$route.params.id;
       this.activities = await RemoteServices.getActivities();
+      this.currentVolunteerProfile = await RemoteServices.getVolunteerProfile(Number(userId));
+      
+      if (this.currentVolunteerProfile != null) {
+        
+        if (this.currentVolunteerProfile?.selectedParticipations) {
+          this.atLeastOneParticipation = this.currentVolunteerProfile.selectedParticipations.length > 0;
+        }
 
-      // TODO
+      }
+      else{
+        this.hasVolunteerProfile = false;
+      }  
     } catch (error) {
       await this.$store.dispatch('error', error);
     }
@@ -138,10 +204,38 @@ export default class VolunteerProfileView extends Vue {
     const emptyStars = '☆'.repeat(Math.floor(5 - rating));
     return `${fullStars}${emptyStars} ${rating}/5`;
   }
+
+  newVolunteerProfile() {
+    this.currentVolunteerProfile = new VolunteerProfile();
+    this.editVolunteerProfileDialog = true;
+  } 
+
+  onSaveVolunteerProfile(volunteerProfile: VolunteerProfile) {
+    this.currentVolunteerProfile = volunteerProfile;
+    this.hasVolunteerProfile = true;
+    this.atLeastOneParticipation = this.currentVolunteerProfile.selectedParticipations.length > 0;
+    this.editVolunteerProfileDialog = false;
+  }
+
+  onCloseVolunteerProfileDialog() {
+    this.currentVolunteerProfile = null;
+    this.editVolunteerProfileDialog = false;
+  }
+
 }
 </script>
 
 <style lang="scss" scoped>
+
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 1px; 
+  width: 100%;
+  justify-items: center; 
+  align-items: stretch; 
+}
+
 .stats-container {
   display: flex;
   flex-direction: row;

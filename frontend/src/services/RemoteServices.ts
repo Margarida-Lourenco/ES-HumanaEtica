@@ -15,6 +15,7 @@ import Enrollment from '@/models/enrollment/Enrollment';
 import Participation from '@/models/participation/Participation';
 import Assessment from '@/models/assessment/Assessment';
 import Report from '@/models/report/Report';
+import VolunteerProfile from '@/models/profile/VolunteerProfile';
 import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
 
 const httpClient = axios.create();
@@ -825,7 +826,6 @@ export default class RemoteServices {
       });
   }
 
-
   static async getActivitySuggestions(institutionId: number): Promise<ActivitySuggestion[]> {
     return httpClient
       .get(`/activitySuggestions/institution/${institutionId}`)
@@ -846,7 +846,6 @@ export default class RemoteServices {
         return new ActivitySuggestion(response.data);
       })
       .catch(async (error) => {
-        console.log("error", error);
         throw Error(await this.errorMessage(error));
       });
   }
@@ -866,6 +865,48 @@ export default class RemoteServices {
         throw Error(await this.errorMessage(error));
       });
   }
+
+  // Volunteer Profile Controller
+
+  static async createVolunteerProfile(volunteerProfile: VolunteerProfile) {
+    return httpClient
+      .post(`/profile/volunteer`, volunteerProfile)
+      .then((response) => {
+        return new VolunteerProfile(response.data);
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async getVolunteerProfile(volunteerId: number): Promise<VolunteerProfile | null> {
+    return httpClient
+      .get(`/profile/volunteer/${volunteerId}`) 
+      .then((response) => {
+        if(response.data == null){
+          return null;
+        }
+        else{
+          return new VolunteerProfile(response.data);
+        }
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async getVolunteerProfiles(): Promise<VolunteerProfile[]> {
+    return httpClient
+      .get(`/profile/volunteers`)
+      .then((response) => {
+        return response.data.map((volunteerProfile: any) => {
+          return new VolunteerProfile(volunteerProfile);
+        });
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }  
 
   // Error
 
