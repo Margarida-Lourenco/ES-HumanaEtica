@@ -40,8 +40,7 @@
         </template>
       </v-data-table>
     </v-card>
-    <!-- Institution Profiles -->
-    <!-- <v-card class="table">
+    <v-card class="table">
       <v-card-title>
         <h2>Institution Profiles</h2>
       </v-card-title>
@@ -85,7 +84,7 @@
           </v-card-title>
         </template>
       </v-data-table>
-    </v-card> -->
+    </v-card>
   </div>
 </template>
 
