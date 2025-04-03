@@ -180,7 +180,7 @@ export default class ProfilesListView extends Vue {
 
   showInstitutionProfile(institutionProfile: InstitutionProfile) {
     this.$store.dispatch('currentInstitutionProfile', institutionProfile);
-    this.$router.push({ name: 'institution-profile' });
+    this.$router.push({ name: 'institution-profile', params: { id: '${institutionProfile.institution.id}' } });
   }
 }
 
