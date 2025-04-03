@@ -115,7 +115,8 @@ export default class InstitutionProfileDialogue extends Vue {
   };
 
   get isFormValid(): boolean {
-    return !!this.shortDescription.trim();
+    const description = this.shortDescription.trim();
+    return description.length > 10 && description.length <= 500;
   }
 
   async created() {
