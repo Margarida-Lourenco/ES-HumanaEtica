@@ -15,7 +15,7 @@ const PARTICIPATION_COLUMNS = "participation (id, acceptance_date, member_rating
 const ASSESSMENT_COLUMNS = "assessment (id, review, review_date, institution_id, institution_profile_id, volunteer_id)";
 const REPORT_COLUMNS = "report (id, justification, activity_id, volunteer_id)";
 const Volunteer_PROFILE_COLUMNS = "volunteer_profile (id, average_rating, num_total_assessments, num_total_enrollments, num_total_participations, short_bio, volunteer_id)";
-const INSTITUTION_PROFILE_COLUMNS = "institution_profile (id, institution_id, short_description, num_total_members, num_total_activities, num_total_volunteers, num_total_assessments, average_rating)";
+const INSTITUTION_PROFILE_COLUMNS = "institution_profile (id, average_rating, num_activities, num_assessments, num_members, num_volunteers, short_description, institution_id)";
 
 const ACTIVITY_SUGGESTION_COLUMNS = "activity_suggestion (application_deadline, creation_date, description, ending_date, name, participants_number_limit, region, starting_date, state, institution_id, volunteer_id)";
 const now = new Date();
@@ -475,10 +475,10 @@ function generateActivitySuggestionTuple(name, description, deadline, start, end
 
 function generateInstitutionProfileTuple(id, institutionId, shortDescription, numTotalMembers, numTotalActivities, numTotalVolunteers, numTotalAssessments, averageRating) {
   return "VALUES ("
-    + id + ", " + institutionId + ", '" + 
-    shortDescription + "', " + numTotalMembers + ", " + 
-    numTotalActivities + ", " + numTotalVolunteers + ", " + 
-    numTotalAssessments + ", " + averageRating + ")";
+    + id + ", " + averageRating + ", " + 
+    numTotalActivities + ", " + numTotalAssessments + ", " + 
+    numTotalMembers + ", " + numTotalVolunteers + ", '" + 
+    shortDescription + "', " + institutionId + ")";
 }
 
 function generateAssessmentAssociatedWithProfileTuple(id, review, institutionId, institutionProfileId, volunteerId) {
