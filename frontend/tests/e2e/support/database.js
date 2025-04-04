@@ -450,7 +450,7 @@ function generateParticipationAssociatedWithProfileTuple(id, activityId, volunte
 }
 function generateAssessmentTuple(id, review, institutionId, volunteerId) {
   return "VALUES (" + id + ", '" + review + "', '2024-02-07 18:51:37.595713', '" + 
-  institutionId + "', " + volunteerId + ", NULL)";
+  institutionId + "', NULL, " + volunteerId + ")";
 }
 
 function generateVolunteerProfileTuple(id, averageRating, numTotalAssessments, numTotalEnrollments, numTotalParticipations, shortBio, volunteerId) {
