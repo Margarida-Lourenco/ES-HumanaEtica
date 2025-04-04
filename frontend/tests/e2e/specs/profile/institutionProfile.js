@@ -4,7 +4,6 @@ describe('Institution Profile', () => {
     cy.createDemoEntities();
   });
   afterEach(() => {
-    cy.deleteAllButArs();
   });
 
   it('should list the institution profile after creation', () => {
@@ -13,6 +12,10 @@ describe('Institution Profile', () => {
 
     cy.demoMemberLogin();
 
+    cy.intercept('POST', '/profile/institution').as('institutionProfile');
+
+    cy.get('[data-cy="profiles"]').click();
+    cy.get('[data-cy="member-profile"]').click();
     cy.get('[data-cy="create-institution-profile-btn"]').click();
 
     cy.get('[data-cy="institution-short-description"]').type(SHORT_DESCRIPTION);
@@ -20,12 +23,12 @@ describe('Institution Profile', () => {
     cy.get('[data-cy="create-profile-button"]').click();
 
     cy.visit('/profiles/view');
-    cy.get('[data-cy="institutionAssessmentsTable"]').should('exist');
-    cy.get('[data-cy="institutionAssessmentsTable"] tbody tr')
-      .should('contain', SHORT_DESCRIPTION);
+    cy.get('[data-cy="institutionProfilesTable"]').should('exist');
+    cy.get('[data-cy="institutionProfilesTable"] tbody tr')
+      .should('contain', INSTITUTION_NAME)
+      .and('contain', SHORT_DESCRIPTION);
 
     cy.logout();
-
     cy.visit('/profiles/view');
     cy.get('[data-cy="institutionProfilesTable"]').should('exist');
     cy.get('[data-cy="institutionProfilesTable"] tbody tr')
