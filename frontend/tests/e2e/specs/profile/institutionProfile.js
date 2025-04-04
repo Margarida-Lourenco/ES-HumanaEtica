@@ -17,7 +17,7 @@ describe('Institution Profile', () => {
 
     // navigate to institution profile page
     cy.get('[data-cy="profiles"]').click();
-    cy.get('[data-cy="institution-profile"]').click();
+    cy.get('[data-cy="member-profile"]').click();
     cy.get('[data-cy="create-institution-profile-btn"]').click();
 
     // fill the short description

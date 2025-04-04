@@ -2,7 +2,7 @@
   <div class="container">
     <div v-if="institution && institutionProfile">
       <h1>Institution: {{ institution.name }}</h1>
-      <div class="text-description">
+      <div class="text-description" data-cy="profile-description">
         <p><strong>Short Description: </strong> <span style="word-wrap: break-word; word-break: break-word; max-width: 90%;">{{ institutionProfile.shortDescription }}</span></p>
       </div>
       <div class="stats-container">
