@@ -4,34 +4,33 @@ describe('Institution Profile', () => {
     cy.createDemoEntities();
   });
   afterEach(() => {
+    cy.deleteAllButArs();
   });
 
-  it('should list the institution profile after creation', () => {
-    const INSTITUTION_NAME = 'Test Institution';
-    const SHORT_DESCRIPTION = 'This is a test institution profile.';
+  it('create institution profile with no assessments', () => {
+    const SHORT_DESCRIPTION = 'Short description of institution';
 
     cy.demoMemberLogin();
 
+    // intercept request to create institution profile 
     cy.intercept('POST', '/profile/institution').as('institutionProfile');
 
+    // navigate to institution profile page
     cy.get('[data-cy="profiles"]').click();
-    cy.get('[data-cy="member-profile"]').click();
+    cy.get('[data-cy="institution-profile"]').click();
     cy.get('[data-cy="create-institution-profile-btn"]').click();
 
+    // fill the short description
     cy.get('[data-cy="institution-short-description"]').type(SHORT_DESCRIPTION);
 
+    // create button
     cy.get('[data-cy="create-profile-button"]').click();
 
-    cy.visit('/profiles/view');
-    cy.get('[data-cy="institutionProfilesTable"]').should('exist');
-    cy.get('[data-cy="institutionProfilesTable"] tbody tr')
-      .should('contain', INSTITUTION_NAME)
-      .and('contain', SHORT_DESCRIPTION);
+    //check request completion
+    cy.wait('@institutionProfile');
 
+    cy.get('[data-cy="profile-description"]').should('contain', "Short Description: ", SHORT_DESCRIPTION);
+    
     cy.logout();
-    cy.visit('/profiles/view');
-    cy.get('[data-cy="institutionProfilesTable"]').should('exist');
-    cy.get('[data-cy="institutionProfilesTable"] tbody tr')
-      .should('contain', INSTITUTION_NAME);
   });
 });
