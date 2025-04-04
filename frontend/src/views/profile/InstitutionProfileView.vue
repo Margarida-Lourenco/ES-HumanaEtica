@@ -7,7 +7,7 @@
       </div>
       <div class="stats-container">
         <div class="items">
-          <div ref="institutionId" class="icon-wrapper">
+          <div ref="institutionId" class="icon-wrapper" data-cy="institution-num-members">
             <span>{{ institutionProfile.numMembers || 0 }}</span>
           </div>
           <div class="project-name">
@@ -15,7 +15,7 @@
           </div>
         </div>
         <div class="items">
-          <div class="icon-wrapper">
+          <div class="icon-wrapper" data-cy="institution-num-activities">
             <span>{{ institutionProfile.numActivities || 0 }}</span>
           </div>
           <div class="project-name">
@@ -23,15 +23,15 @@
           </div>
         </div>
         <div class="items">
-          <div class="icon-wrapper">
+          <div class="icon-wrapper" data-cy="institution-num-volunteers">
             <span>{{ institutionProfile.numVolunteers || 0 }}</span>
           </div>
-          <div class="project-name">
+          <div class="project-name" data-cy="institution-num-volunteers">
             <p>Total Volunteers</p>
           </div>
         </div>
         <div class="items">
-          <div class="icon-wrapper">
+          <div class="icon-wrapper" data-cy="institution-num-assessments">
             <span>{{ institutionProfile.numAssessments || 0 }}</span>
           </div>
           <div class="project-name">
