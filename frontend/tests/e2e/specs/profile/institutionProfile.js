@@ -44,12 +44,15 @@ describe('Institution Profile', () => {
     cy.intercept('POST', '/profile/institution').as('institutionProfile');
     cy.intercept('GET', '/assessments/volunteer').as('getAssessments');
 
-    cy.visit('/profiles/view');
-    cy.get('[data-cy="institutionProfileListView"]').should('exist');
+    cy.get('[data-cy="profiles"]').click();
+    cy.get('[data-cy="member-profile"]').click();
+
     cy.get('[data-cy="institutionAssessmentsTable"] tbody tr')
       .should('contain', "1");
-
-      cy.logout();
+    cy.get('[data-cy="institution-num-assessments"]')
+      .should('contain', "1");
+  
+    cy.logout();
   });
 
   it('create institution profile (no assessments)', () => {
