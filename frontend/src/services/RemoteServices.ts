@@ -17,6 +17,7 @@ import Assessment from '@/models/assessment/Assessment';
 import Report from '@/models/report/Report';
 import VolunteerProfile from '@/models/profile/VolunteerProfile';
 import ActivitySuggestion from '@/models/activitySuggestion/ActivitySuggestion'
+import InstitutionProfile from '@/models/profile/InstitutionProfile';
 
 const httpClient = axios.create();
 httpClient.defaults.timeout = 100000;
@@ -468,6 +469,63 @@ export default class RemoteServices {
         return new Activity(response.data);
       })
       .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  // Institution Controller
+  static async getInstitutionProfile(
+    institutionId: number,
+  ): Promise<InstitutionProfile | null> {
+    return httpClient
+      .get(`/profile/institution/${institutionId}`)
+      .then((response) => {
+        if (response.data) {
+          return new InstitutionProfile(response.data);
+        }
+        else {
+          return null;
+        }
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async updateInstitutionProfile(
+    institutionProfile: InstitutionProfile,
+  ): Promise<InstitutionProfile> {
+    return httpClient
+      .post(`/profile/institution`, institutionProfile)
+      .then((response) => {
+          return new InstitutionProfile(response.data);
+
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+ 
+  static async createInstitutionProfile(profileData: any): Promise<InstitutionProfile> {
+    return httpClient
+      .post('/profile/institution', profileData)
+      .then((response) => {
+        return new InstitutionProfile(response.data);
+      })
+      .catch(async (error) => {
+        throw Error(await this.errorMessage(error));
+      });
+  }
+
+  static async getInstitutionProfiles(): Promise<InstitutionProfile[]> {
+    return httpClient
+      .get('/profile/institutions')
+      .then(response => {
+        return response.data.map((institutionProfile: any) => {
+          return new InstitutionProfile(institutionProfile);
+        });
+      })
+      .catch(async error => {
         throw Error(await this.errorMessage(error));
       });
   }

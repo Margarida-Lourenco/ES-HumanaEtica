@@ -5,6 +5,7 @@ import TokenAuthUser from '@/models/user/TokenAuthUser';
 import AuthUser from '@/models/user/AuthUser';
 import RegisterUser from '@/models/user/RegisterUser';
 import Activity from '@/models/activity/Activity';
+import InstitutionProfile from './models/profile/InstitutionProfile';
 import VolunteerProfile from '@/models/profile/VolunteerProfile';
 
 interface State {
@@ -16,7 +17,9 @@ interface State {
   notificationMessageList: string[];
   loading: boolean;
   activity: Activity | null;
+  institutionProfile: InstitutionProfile | null;
   volunteerProfile: VolunteerProfile | null;
+  currentInstitutionProfile: InstitutionProfile | null;
 }
 
 const state: State = {
@@ -28,6 +31,8 @@ const state: State = {
   notificationMessageList: [],
   loading: false,
   activity: null,
+  institutionProfile: null,
+  currentInstitutionProfile: null,
   volunteerProfile: null
 };
 
@@ -91,10 +96,17 @@ export default new Vuex.Store({
       localStorage.setItem('activity', JSON.stringify(activity));
       state.activity = activity;
     },
+    setInstitutionProfile(state: State, institutionProfile: InstitutionProfile) {
+      localStorage.setItem( 'institutionProfile', JSON.stringify(institutionProfile));
+      state.institutionProfile = institutionProfile;
+    },
     setVolunteerProfile(state: State, profile: VolunteerProfile) {
       state.volunteerProfile = profile;
       localStorage.setItem('volunteerProfile', JSON.stringify(profile));
-    }
+    },
+    setCurrentInstitutionProfile(state, currentInstitutionProfile) {
+      state.currentInstitutionProfile = currentInstitutionProfile;
+    },
   },
   actions: {
     error({ commit }, errorMessage) {
@@ -145,7 +157,13 @@ export default new Vuex.Store({
     },
     async setVolunteerProfile({ commit }, profile: VolunteerProfile) {
       commit('setVolunteerProfile', profile);
-    }
+    },
+    async setInsttitutionProfile({ commit }, institutionProfile: InstitutionProfile) {
+      commit('setInsttitutionProfile', institutionProfile);
+    },
+    currentInstitutionProfile({ commit }, currentInstitutionProfile: InstitutionProfile) {
+      commit('setCurrentInstitutionProfile', currentInstitutionProfile);
+    },
   },
   getters: {
     isLoggedIn(state): boolean {
@@ -190,6 +208,12 @@ export default new Vuex.Store({
     },
     getVolunteerProfile(state: State): VolunteerProfile | null {
       return state.volunteerProfile; 
-    }
+    },
+    getInstitutionProfile(state: State): InstitutionProfile | null {
+      return state.institutionProfile;
+    },
+    getCurrentInstitutionProfile(state): InstitutionProfile | null {
+      return state.currentInstitutionProfile;
+    },
   },
 });

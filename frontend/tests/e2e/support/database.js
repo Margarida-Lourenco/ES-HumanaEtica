@@ -12,9 +12,10 @@ const AUTH_USERS_COLUMNS = "auth_users (auth_type, id, active, email, username, 
 const ACTIVITY_COLUMNS = "activity (id, application_deadline, creation_date, description, ending_date, name, participants_number_limit, region, starting_date, state, institution_id)";
 const ENROLLMENT_COLUMNS = "enrollment (id, enrollment_date_time, motivation, activity_id, volunteer_id)"
 const PARTICIPATION_COLUMNS = "participation (id, acceptance_date, member_rating, member_review, volunteer_rating, volunteer_review, activity_id, volunteer_id, volunteer_profile_id)";
-const ASSESSMENT_COLUMNS = "assessment (id, review, review_date, institution_id, volunteer_id)";
+const ASSESSMENT_COLUMNS = "assessment (id, review, review_date, institution_id, institution_profile_id, volunteer_id)";
 const REPORT_COLUMNS = "report (id, justification, activity_id, volunteer_id)";
 const Volunteer_PROFILE_COLUMNS = "volunteer_profile (id, average_rating, num_total_assessments, num_total_enrollments, num_total_participations, short_bio, volunteer_id)";
+const INSTITUTION_PROFILE_COLUMNS = "institution_profile (id, average_rating, num_activities, num_assessments, num_members, num_volunteers, short_description, institution_id)";
 
 const ACTIVITY_SUGGESTION_COLUMNS = "activity_suggestion (application_deadline, creation_date, description, ending_date, name, participants_number_limit, region, starting_date, state, institution_id, volunteer_id)";
 const now = new Date();
@@ -57,6 +58,10 @@ Cypress.Commands.add('deleteAllButArs', () => {
   });  
   cy.task('queryDatabase', { 
     query: "DELETE FROM ACTIVITY_SUGGESTION",
+    credentials: credentials,
+  });
+  cy.task('queryDatabase', { 
+    query: "DELETE FROM INSTITUTION_PROFILE",
     credentials: credentials,
   });
   cy.task('queryDatabase', {
@@ -259,6 +264,60 @@ Cypress.Commands.add('createDatabaseInfoForVolunteerAssessments', () => {
   })
 });
 
+Cypress.Commands.add('createDatabaseInfoForCreationOfInstitutionProfile', () =>{
+  /*cy.task('queryDatabase',  {
+    query: "INSERT INTO " + USER_COLUMNS + generateUserTuple(7, "VOLUNTEER","DEMO-VOLUNTEER", "VOLUNTEER", 1),
+    credentials: credentials,
+  })
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + USER_COLUMNS + generateUserTuple(8, "VOLUNTEER","DEMO-VOLUNTEER-2", "VOLUNTEER", 1),
+    credentials: credentials,
+  })*/
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ACTIVITY_COLUMNS + generateActivityTuple(1, "A1", "Same institution is enrolled and participates", dayBeforeYesterday.toISOString(), yesterday.toISOString(),
+      yesterday.toISOString(),1, 1),
+    credentials: credentials,
+  })
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ACTIVITY_COLUMNS + generateActivityTuple(2, "A2", "Same institution is enrolled and participates",  dayBeforeYesterday.toISOString(), yesterday.toISOString(),
+      yesterday.toISOString(),2, 1),
+    credentials: credentials,
+  })
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ASSESSMENT_COLUMNS + generateAssessmentTuple(1, "Excelente atividade!", 1, 3),
+    credentials: credentials,
+  })
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ASSESSMENT_COLUMNS + generateAssessmentTuple(2, "Ótima iniciativa!", 1, 3),
+    credentials: credentials,
+  })
+});
+
+Cypress.Commands.add('createDatabaseInfoForExistingInstitutionProfile', () =>{
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + INSTITUTION_PROFILE_COLUMNS +  generateInstitutionProfileTuple(1, 1, "Short description of institution", 3, 6, 4, 1, 4.67),
+    credentials: credentials,
+  })
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ACTIVITY_COLUMNS + generateActivityTuple(1, "A1", "Same institution is enrolled and participates", dayBeforeYesterday.toISOString(), yesterday.toISOString(),
+      yesterday.toISOString(),1, 1),
+    credentials: credentials,
+  })
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ACTIVITY_COLUMNS + generateActivityTuple(2, "A2", "Same institution is enrolled and participates",  dayBeforeYesterday.toISOString(), yesterday.toISOString(),
+      yesterday.toISOString(),2, 1),
+    credentials: credentials,
+  })
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ASSESSMENT_COLUMNS + generateAssessmentAssociatedWithProfileTuple(1, "Excelente atividade!", 1, 1, 3),
+    credentials: credentials,
+  })
+  cy.task('queryDatabase',  {
+    query: "INSERT INTO " + ASSESSMENT_COLUMNS + generateAssessmentAssociatedWithProfileTuple(2, "Ótima iniciativa!", 1, 1, 3),
+    credentials: credentials,
+  })
+});
+
 Cypress.Commands.add('createDatabaseInfoForCreationOfVolunteerProfile', () =>{
   cy.task('queryDatabase',  {
     query: "INSERT INTO " + ACTIVITY_COLUMNS + generateActivityTuple(1, "A1", "Same institution is enrolled and participates", dayBeforeYesterday.toISOString(), yesterday.toISOString(),
@@ -390,7 +449,8 @@ function generateParticipationAssociatedWithProfileTuple(id, activityId, volunte
     volunteer_profile_id + ")";
 }
 function generateAssessmentTuple(id, review, institutionId, volunteerId) {
-  return "VALUES (" + id + ", '" + review + "', '2024-02-07 18:51:37.595713', '" + institutionId + "', " + volunteerId + ")";
+  return "VALUES (" + id + ", '" + review + "', '2024-02-07 18:51:37.595713', '" + 
+  institutionId + "', NULL, " + volunteerId + ")";
 }
 
 function generateVolunteerProfileTuple(id, averageRating, numTotalAssessments, numTotalEnrollments, numTotalParticipations, shortBio, volunteerId) {
@@ -411,4 +471,17 @@ function generateActivitySuggestionTuple(name, description, deadline, start, end
     "', 'Lisbon',  '"
     + start + "', 'IN_REVIEW', " +
     institutionId + ", " + volunteerId + ")";
+}
+
+function generateInstitutionProfileTuple(id, institutionId, shortDescription, numTotalMembers, numTotalActivities, numTotalVolunteers, numTotalAssessments, averageRating) {
+  return "VALUES ("
+    + id + ", " + averageRating + ", " + 
+    numTotalActivities + ", " + numTotalAssessments + ", " + 
+    numTotalMembers + ", " + numTotalVolunteers + ", '" + 
+    shortDescription + "', " + institutionId + ")";
+}
+
+function generateAssessmentAssociatedWithProfileTuple(id, review, institutionId, institutionProfileId, volunteerId) {
+  return "VALUES (" + id + ", '" + review + "', '2024-02-07 18:51:37.595713', '" + 
+  institutionId + "', " + institutionProfileId + ", " + volunteerId + ")";
 }
